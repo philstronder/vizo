@@ -89,6 +89,7 @@ export const ptBR: Dictionary = {
     condominiums: "Condomínios",
     admins: "Admins",
     verifications: "Verificações",
+    adminMenu: "Admin",
   },
 
   auth: {

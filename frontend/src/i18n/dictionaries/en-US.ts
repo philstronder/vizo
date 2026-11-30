@@ -99,6 +99,7 @@ export const enUS = {
     condominiums: "Condominiums",
     admins: "Admins",
     verifications: "Verifications",
+    adminMenu: "Admin",
   },
 
   auth: {

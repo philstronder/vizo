@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
+  ChevronDown,
   Bell,
   Building2,
   LogOut,
@@ -78,7 +79,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
         <button
-          className="rounded-md p-2 text-ink-600 hover:bg-cream-100 md:hidden"
+          className="rounded-md p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={t.header.toggleMenu}
         >
@@ -131,43 +132,19 @@ export function Header() {
           <LanguageSwitcher />
           {user ? (
             <>
-              {isReviewer && (
-                <Button
-                  href="/verifications"
-                  variant="ghost"
-                  size="sm"
-                  className="hidden sm:inline-flex"
-                >
-                  <BadgeCheck size={16} /> {t.header.verifications}
-                </Button>
-              )}
-              {user.isAdmin && (
-                <>
+              {user.isAdmin ? (
+                <AdminMenu />
+              ) : (
+                isReviewer && (
                   <Button
-                    href="/stores"
+                    href="/verifications"
                     variant="ghost"
                     size="sm"
                     className="hidden sm:inline-flex"
                   >
-                    <Store size={16} /> {t.header.stores}
+                    <BadgeCheck size={16} /> {t.header.verifications}
                   </Button>
-                  <Button
-                    href="/condominiums"
-                    variant="ghost"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <Building2 size={16} /> {t.header.condominiums}
-                  </Button>
-                  <Button
-                    href="/admins"
-                    variant="ghost"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <ShieldCheck size={16} /> {t.header.admins}
-                  </Button>
-                </>
+                )
               )}
               {!isViewer && (
                 <Button
@@ -307,6 +284,79 @@ export function Header() {
         </div>
       )}
     </header>
+  );
+}
+
+// Platform admins get their management pages grouped in one dropdown so they
+// don't crowd the header; on small screens they live in the hamburger menu.
+function AdminMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const { t } = useI18n();
+
+  const items = [
+    { href: "/verifications", icon: BadgeCheck, label: t.header.verifications },
+    { href: "/stores", icon: Store, label: t.header.stores },
+    { href: "/condominiums", icon: Building2, label: t.header.condominiums },
+    { href: "/admins", icon: ShieldCheck, label: t.header.admins },
+  ];
+  const active = items.some((i) => pathname.startsWith(i.href));
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: PointerEvent) {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative hidden sm:block">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={cn(active && "bg-cream-100")}
+      >
+        <ShieldCheck size={16} /> {t.header.adminMenu}
+        <ChevronDown
+          size={14}
+          className={cn("transition-transform", open && "rotate-180")}
+        />
+      </Button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-lg"
+        >
+          {items.map(({ href, icon: Icon, label }) => (
+            <Link
+              key={href}
+              href={href}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className={cn(
+                "flex items-center gap-2 px-3 py-2 text-sm text-ink-600 hover:bg-cream-100 hover:text-ink",
+                pathname.startsWith(href) && "font-semibold text-ink",
+              )}
+            >
+              <Icon size={16} /> {label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
