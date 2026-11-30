@@ -38,6 +38,9 @@ export function Header() {
   const unreadCount = user ? notificationCount : 0;
   // TV store viewer accounts have no building community to search or list in.
   const isViewer = !!user && !user.buildingName;
+  // Listings are scoped to the user's building, so search only makes sense
+  // once signed in to a building community.
+  const canSearch = !!user && !isViewer;
   // Building admins (and platform admins) review proofs of residency.
   const isReviewer = !!user && reviewsResidency(user);
 
@@ -99,7 +102,7 @@ export function Header() {
           </span>
         )}
 
-        {!isViewer && (
+        {canSearch && (
           <form
             onSubmit={handleSearch}
             className="ml-auto flex-1 max-w-md hidden sm:block"
@@ -122,7 +125,7 @@ export function Header() {
         <div
           className={cn(
             "ml-auto flex items-center gap-1 sm:gap-2",
-            !isViewer && "sm:ml-0",
+            canSearch && "sm:ml-0",
           )}
         >
           <LanguageSwitcher />
@@ -226,7 +229,7 @@ export function Header() {
 
       {mobileOpen && (
         <div className="border-t border-line bg-cream px-4 py-3 sm:hidden">
-          {!isViewer && (
+          {canSearch && (
             <form onSubmit={handleSearch} className="mb-3">
               <div className="relative">
                 <Search
