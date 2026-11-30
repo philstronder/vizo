@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
+  ChevronDown,
   Bell,
   Building2,
   LogOut,
@@ -22,7 +23,6 @@ import { useAuth } from "@/lib/auth-context";
 import { fetchNotifications, reviewsResidency } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/i18n/I18nProvider";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { storeHref, useStoreMode } from "@/lib/store-mode";
 import { cn } from "@/lib/cn";
 
@@ -38,6 +38,9 @@ export function Header() {
   const unreadCount = user ? notificationCount : 0;
   // TV store viewer accounts have no building community to search or list in.
   const isViewer = !!user && !user.buildingName;
+  // Listings are scoped to the user's building, so search only makes sense
+  // once signed in to a building community.
+  const canSearch = !!user && !isViewer;
   // Building admins (and platform admins) review proofs of residency.
   const isReviewer = !!user && reviewsResidency(user);
 
@@ -73,9 +76,9 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
         <button
-          className="rounded-md p-2 text-ink-600 hover:bg-cream-100 md:hidden"
+          className="rounded-md p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={t.header.toggleMenu}
         >
@@ -99,10 +102,10 @@ export function Header() {
           </span>
         )}
 
-        {!isViewer && (
+        {canSearch && (
           <form
             onSubmit={handleSearch}
-            className="ml-auto flex-1 max-w-md hidden sm:block"
+            className="ml-auto min-w-0 flex-1 max-w-md"
           >
             <div className="relative">
               <Search
@@ -121,59 +124,31 @@ export function Header() {
 
         <div
           className={cn(
-            "ml-auto flex items-center gap-1 sm:gap-2",
-            !isViewer && "sm:ml-0",
+            "ml-auto flex shrink-0 items-center gap-1 sm:gap-2",
+            canSearch && "ml-0",
           )}
         >
-          <LanguageSwitcher />
           {user ? (
             <>
-              {isReviewer && (
-                <Button
-                  href="/verifications"
-                  variant="ghost"
-                  size="sm"
-                  className="hidden sm:inline-flex"
-                >
-                  <BadgeCheck size={16} /> {t.header.verifications}
-                </Button>
-              )}
-              {user.isAdmin && (
-                <>
-                  <Button
-                    href="/stores"
-                    variant="ghost"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <Store size={16} /> {t.header.stores}
-                  </Button>
-                  <Button
-                    href="/condominiums"
-                    variant="ghost"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <Building2 size={16} /> {t.header.condominiums}
-                  </Button>
-                  <Button
-                    href="/admins"
-                    variant="ghost"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <ShieldCheck size={16} /> {t.header.admins}
-                  </Button>
-                </>
+              {user.isAdmin ? (
+                <AdminMenu />
+              ) : (
+                isReviewer && (
+                  // Hidden via a wrapper: Button always sets `inline-flex`,
+                  // which would override a `hidden` class passed to it.
+                  <div className="hidden sm:block">
+                    <Button href="/verifications" variant="ghost" size="sm">
+                      <BadgeCheck size={16} /> {t.header.verifications}
+                    </Button>
+                  </div>
+                )
               )}
               {!isViewer && (
-                <Button
-                  href="/sell/new"
-                  size="sm"
-                  className="hidden sm:inline-flex"
-                >
-                  <Plus size={16} /> {t.header.newListing}
-                </Button>
+                <div className="hidden sm:block">
+                  <Button href="/sell/new" size="sm">
+                    <Plus size={16} /> {t.header.newListing}
+                  </Button>
+                </div>
               )}
               <Link
                 href="/orders"
@@ -225,23 +200,14 @@ export function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-line bg-cream px-4 py-3 sm:hidden">
-          {!isViewer && (
-            <form onSubmit={handleSearch} className="mb-3">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
-                  size={16}
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t.header.searchPlaceholder}
-                  className="w-full rounded-full border border-line-strong bg-paper py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-amber/60"
-                />
-              </div>
-            </form>
-          )}
+        <div
+          className="border-t border-line bg-cream px-4 py-3 sm:hidden"
+          // Close the menu once any of its items is chosen.
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a, button"))
+              setMobileOpen(false);
+          }}
+        >
           {user ? (
             <div className="flex flex-col gap-2">
               {!isViewer && (
@@ -307,6 +273,79 @@ export function Header() {
   );
 }
 
+// Platform admins get their management pages grouped in one dropdown so they
+// don't crowd the header; on small screens they live in the hamburger menu.
+function AdminMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const { t } = useI18n();
+
+  const items = [
+    { href: "/verifications", icon: BadgeCheck, label: t.header.verifications },
+    { href: "/stores", icon: Store, label: t.header.stores },
+    { href: "/condominiums", icon: Building2, label: t.header.condominiums },
+    { href: "/admins", icon: ShieldCheck, label: t.header.admins },
+  ];
+  const active = items.some((i) => pathname.startsWith(i.href));
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: PointerEvent) {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative hidden sm:block">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={cn(active && "bg-cream-100")}
+      >
+        <ShieldCheck size={16} /> {t.header.adminMenu}
+        <ChevronDown
+          size={14}
+          className={cn("transition-transform", open && "rotate-180")}
+        />
+      </Button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-lg"
+        >
+          {items.map(({ href, icon: Icon, label }) => (
+            <Link
+              key={href}
+              href={href}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className={cn(
+                "flex items-center gap-2 px-3 py-2 text-sm text-ink-600 hover:bg-cream-100 hover:text-ink",
+                pathname.startsWith(href) && "font-semibold text-ink",
+              )}
+            >
+              <Icon size={16} /> {label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Viewers who came in through a TV show's QR code only get a way back to the
 // store and to their account: no search, community feed, or other pages.
 function StoreModeHeader({ storeId }: { storeId: string }) {
@@ -338,7 +377,6 @@ function StoreModeHeader({ storeId }: { storeId: string }) {
         </Link>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <LanguageSwitcher />
           {user ? (
             <>
               <Avatar name={user.name} size={34} />
