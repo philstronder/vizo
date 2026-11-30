@@ -23,7 +23,6 @@ import { useAuth } from "@/lib/auth-context";
 import { fetchNotifications, reviewsResidency } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/i18n/I18nProvider";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { storeHref, useStoreMode } from "@/lib/store-mode";
 import { cn } from "@/lib/cn";
 
@@ -129,7 +128,6 @@ export function Header() {
             canSearch && "sm:ml-0",
           )}
         >
-          <LanguageSwitcher />
           {user ? (
             <>
               {user.isAdmin ? (
@@ -391,7 +389,6 @@ function StoreModeHeader({ storeId }: { storeId: string }) {
         </Link>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <LanguageSwitcher />
           {user ? (
             <>
               <Avatar name={user.name} size={34} />

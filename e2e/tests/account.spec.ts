@@ -126,20 +126,26 @@ test.describe("notifications", () => {
 });
 
 test.describe("language", () => {
-  test("switching to Portuguese persists across reloads", async ({ page, request }) => {
+  test("switching to Portuguese on the profile persists across reloads", async ({ page, request }) => {
     const user = await registerResident(request);
     await signIn(page, user);
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Marketplace Feed" })).toBeVisible();
+    await page.goto("/profile");
+    await expect(page.getByRole("heading", { name: "My Listings" })).toBeVisible();
 
-    await page.getByLabel("Language").selectOption("pt-BR");
-    await expect(page.getByRole("heading", { name: "Anúncios", exact: true })).toBeVisible();
+    await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "Português" }).click();
     await expect(page.getByRole("button", { name: "Sair" })).toBeVisible();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-    await expect(page.getByRole("heading", { name: "Anúncios", exact: true })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Português" })).toBeChecked();
 
-    await page.getByLabel("Idioma").selectOption("en-US");
-    await expect(page.getByRole("heading", { name: "Marketplace Feed" })).toBeVisible();
+    await page.getByRole("radiogroup", { name: "Idioma" }).getByRole("radio", { name: "English" }).click();
+    await expect(page.getByRole("heading", { name: "My Listings" })).toBeVisible();
+  });
+
+  test("language can be chosen on the login screen", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByRole("radio", { name: "Português" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(page.getByRole("radio", { name: "Português" })).toBeChecked();
   });
 });

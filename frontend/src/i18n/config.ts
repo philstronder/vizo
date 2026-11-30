@@ -8,8 +8,8 @@ export const defaultLocale: Locale = "pt-BR";
 export const LOCALE_COOKIE = "vizo_locale";
 
 export const localeLabels: Record<Locale, string> = {
-  "pt-BR": "PT-BR",
-  "en-US": "EN-US",
+  "pt-BR": "Português",
+  "en-US": "English",
 };
 
 export function isLocale(value: string | undefined): value is Locale {

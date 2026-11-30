@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
 import { PlaceholderImage } from "@/components/listings/PlaceholderImage";
 import { EditProfileModal } from "./EditProfileModal";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { BadgeCheck, Clock, MapPin, Pencil, Plus, ShieldX, Trash2 } from "lucide-react";
+import { BadgeCheck, Clock, Languages, MapPin, Pencil, Plus, ShieldX, Trash2 } from "lucide-react";
 import { formatAddress } from "@/components/account/DeliveryAddressFields";
 import Link from "next/link";
 import type { Listing } from "@/types";
@@ -103,6 +104,15 @@ export function ProfileView() {
           <Button variant="secondary" size="sm" onClick={() => setEditModalOpen(true)}>
             <Pencil size={14} /> {t.profile.editDetails}
           </Button>
+        </CardBody>
+      </Card>
+
+      <Card className="mb-8">
+        <CardBody className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-1.5 font-bold text-ink">
+            <Languages size={16} /> {t.common.language}
+          </h2>
+          <LanguageSwitcher />
         </CardBody>
       </Card>
 

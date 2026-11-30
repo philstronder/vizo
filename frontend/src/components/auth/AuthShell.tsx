@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { storeHref, useStoreMode } from "@/lib/store-mode";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 
 export function AuthShell({
   title,
@@ -30,6 +31,7 @@ export function AuthShell({
       </div>
       {children}
       <p className="mt-5 text-center text-sm text-ink-400">{footer}</p>
+      <LanguageSwitcher className="mx-auto mt-6" />
     </div>
   );
 }
