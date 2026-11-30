@@ -76,7 +76,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
         <button
           className="rounded-md p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
           onClick={() => setMobileOpen((v) => !v)}
@@ -105,7 +105,7 @@ export function Header() {
         {canSearch && (
           <form
             onSubmit={handleSearch}
-            className="ml-auto flex-1 max-w-md hidden sm:block"
+            className="ml-auto min-w-0 flex-1 max-w-md"
           >
             <div className="relative">
               <Search
@@ -124,8 +124,8 @@ export function Header() {
 
         <div
           className={cn(
-            "ml-auto flex items-center gap-1 sm:gap-2",
-            canSearch && "sm:ml-0",
+            "ml-auto flex shrink-0 items-center gap-1 sm:gap-2",
+            canSearch && "ml-0",
           )}
         >
           {user ? (
@@ -134,24 +134,21 @@ export function Header() {
                 <AdminMenu />
               ) : (
                 isReviewer && (
-                  <Button
-                    href="/verifications"
-                    variant="ghost"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <BadgeCheck size={16} /> {t.header.verifications}
-                  </Button>
+                  // Hidden via a wrapper: Button always sets `inline-flex`,
+                  // which would override a `hidden` class passed to it.
+                  <div className="hidden sm:block">
+                    <Button href="/verifications" variant="ghost" size="sm">
+                      <BadgeCheck size={16} /> {t.header.verifications}
+                    </Button>
+                  </div>
                 )
               )}
               {!isViewer && (
-                <Button
-                  href="/sell/new"
-                  size="sm"
-                  className="hidden sm:inline-flex"
-                >
-                  <Plus size={16} /> {t.header.newListing}
-                </Button>
+                <div className="hidden sm:block">
+                  <Button href="/sell/new" size="sm">
+                    <Plus size={16} /> {t.header.newListing}
+                  </Button>
+                </div>
               )}
               <Link
                 href="/orders"
@@ -204,22 +201,6 @@ export function Header() {
 
       {mobileOpen && (
         <div className="border-t border-line bg-cream px-4 py-3 sm:hidden">
-          {canSearch && (
-            <form onSubmit={handleSearch} className="mb-3">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
-                  size={16}
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t.header.searchPlaceholder}
-                  className="w-full rounded-full border border-line-strong bg-paper py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-amber/60"
-                />
-              </div>
-            </form>
-          )}
           {user ? (
             <div className="flex flex-col gap-2">
               {!isViewer && (
