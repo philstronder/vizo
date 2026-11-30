@@ -85,7 +85,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                 i < step
                   ? "bg-success text-white"
                   : i === step
-                  ? "bg-amber text-ink"
+                  ? "bg-brand text-white"
                   : "bg-cream-100 text-ink-400"
               )}
             >
@@ -143,7 +143,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                     <label
                       className={cn(
                         "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors",
-                        type === "direct" ? "border-amber-500 bg-amber-100/40" : "border-line-strong"
+                        type === "direct" ? "border-brand-500 bg-brand-100/40" : "border-line-strong"
                       )}
                     >
                       <Radio label="" name="type" checked={type === "direct"} onChange={() => setType("direct")} />
@@ -157,7 +157,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                     <label
                       className={cn(
                         "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors",
-                        type === "auction" ? "border-amber-500 bg-amber-100/40" : "border-line-strong"
+                        type === "auction" ? "border-brand-500 bg-brand-100/40" : "border-line-strong"
                       )}
                     >
                       <Radio label="" name="type" checked={type === "auction"} onChange={() => setType("auction")} />
@@ -248,7 +248,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                       className={cn(
                         "flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                         duration === d
-                          ? "border-amber-500 bg-amber text-ink"
+                          ? "border-brand-500 bg-brand text-white"
                           : "border-line-strong bg-paper text-ink-600 hover:bg-cream-100"
                       )}
                     >

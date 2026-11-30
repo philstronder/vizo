@@ -44,7 +44,7 @@ export function MessageThread({
         )}
         {messages.map((m) => (
           <div key={m.id} className="text-sm">
-            <span className={`font-semibold ${m.role === "seller" ? "text-amber-600" : "text-ink"}`}>
+            <span className={`font-semibold ${m.role === "seller" ? "text-brand-600" : "text-ink"}`}>
               {m.role === "seller" ? t.common.seller : t.common.buyer} &middot; {m.authorName.split(" ")[0]}:
             </span>{" "}
             <span className="text-ink-600">&ldquo;{m.body}&rdquo;</span>{" "}
@@ -59,7 +59,7 @@ export function MessageThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.messages.placeholder}
             disabled={sending}
-            className="flex-1 rounded-lg border border-line-strong bg-paper px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-amber/60 focus:border-amber-500"
+            className="flex-1 rounded-lg border border-line-strong bg-paper px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/60 focus:border-brand-500"
           />
           <Button type="submit" size="sm" disabled={sending}>
             <Send size={14} /> {t.messages.send}
@@ -67,7 +67,7 @@ export function MessageThread({
         </form>
       ) : (
         <p className="text-sm text-ink-400">
-          <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold text-amber-600 hover:underline">
+          <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold text-brand-600 hover:underline">
             {t.messages.signIn}
           </Link>{" "}
           {t.messages.toAsk}

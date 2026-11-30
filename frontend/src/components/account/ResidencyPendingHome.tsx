@@ -41,7 +41,7 @@ export function ResidencyPendingHome() {
     <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
       <Card>
         <CardBody className="text-center">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-amber">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white">
             {rejected ? <ShieldX size={22} /> : <Clock size={22} />}
           </span>
           <h1 className="mb-2 text-xl font-black text-ink">

@@ -142,7 +142,7 @@ export function ListingDetailView({ listingId }: { listingId: string }) {
             <div className="mb-2 flex items-center gap-2">
               {!isStoreProduct &&
                 (isAuction ? (
-                  <Badge tone="amber">
+                  <Badge tone="brand">
                     <Gavel size={12} /> {t.listing.auction}
                   </Badge>
                 ) : (

@@ -22,7 +22,7 @@ export function AuthShell({
       <div className="mb-6 flex flex-col items-center text-center">
         <Link
           href={storeId ? storeHref(storeId) : "/"}
-          className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-amber font-black text-xl"
+          className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white font-black text-xl"
         >
           M
         </Link>

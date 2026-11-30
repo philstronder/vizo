@@ -48,7 +48,7 @@ export function ProofOfResidencyField({
   return (
     <Card className="mt-2 mb-5">
       <CardBody className="text-center">
-        <ShieldCheck className="mx-auto mb-2 text-amber-600" size={22} />
+        <ShieldCheck className="mx-auto mb-2 text-brand-600" size={22} />
         <p className="mb-1 text-sm font-bold text-ink">{t.auth.register.addressVerification}</p>
         <p className="mb-3 text-xs text-ink-400">{t.auth.register.addressVerificationHint(buildingName)}</p>
         {value && (

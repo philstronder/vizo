@@ -45,7 +45,7 @@ export function LoginForm({ next }: { next?: string }) {
       footer={
         <>
           {t.auth.login.newHere}{" "}
-          <Link href={safeNext(next) ? `/register?next=${encodeURIComponent(destination)}` : "/register"} className="font-semibold text-amber-600 hover:underline">
+          <Link href={safeNext(next) ? `/register?next=${encodeURIComponent(destination)}` : "/register"} className="font-semibold text-brand-600 hover:underline">
             {storeId ? t.auth.login.createAccount : t.auth.login.verifyResidency}
           </Link>
         </>

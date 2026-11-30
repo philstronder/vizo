@@ -229,7 +229,7 @@ function NotificationRow({
   const content = (
     <div
       className={`flex items-start gap-3 rounded-lg px-2 py-2.5 ${
-        !notification.read ? "bg-amber-100/50" : ""
+        !notification.read ? "bg-brand-100/50" : ""
       }`}
     >
       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream-100 text-ink-600">
@@ -240,7 +240,7 @@ function NotificationRow({
         <p className="mt-0.5 text-xs text-ink-400 line-clamp-3 break-words">{body}</p>
         <p className="mt-0.5 text-[11px] text-ink-400">{formatRelativeTime(notification.createdAt, locale)}</p>
       </div>
-      {!notification.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
+      {!notification.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
     </div>
   );
 

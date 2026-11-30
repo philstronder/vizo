@@ -18,10 +18,10 @@ const categoryIcon: Record<ListingCategory, React.ComponentType<{ className?: st
 
 // Deterministic pastel tint per image id so the same item always renders the same tone.
 const tints = [
-  "from-amber-100/80 to-cream-100",
+  "from-brand-100/80 to-cream-100",
   "from-info-bg to-cream-100",
   "from-success-bg to-cream-100",
-  "from-cream-100 to-amber-100/60",
+  "from-cream-100 to-brand-100/60",
 ];
 
 function tintFor(seed: string) {

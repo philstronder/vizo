@@ -21,8 +21,8 @@ export const WEB_ORIGIN = new URL(WEB_URL).origin;
 export const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 /** Matches the page background so safe areas and the splash blend in. */
-export const BACKGROUND_COLOR = '#faf6ec';
-export const TEXT_COLOR = '#1e1c15';
+export const BACKGROUND_COLOR = '#f6f5ee';
+export const TEXT_COLOR = '#1c211d';
 
 /**
  * A downloaded update is applied on the next cold start, or when the user

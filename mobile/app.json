@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#faf6ec",
+    "backgroundColor": "#f6f5ee",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -26,7 +26,7 @@
     "android": {
       "package": "com.vizo.app",
       "adaptiveIcon": {
-        "backgroundColor": "#faf6ec",
+        "backgroundColor": "#f6f5ee",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -39,7 +39,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "backgroundColor": "#faf6ec"
+          "backgroundColor": "#f6f5ee"
         }
       ]
     ],

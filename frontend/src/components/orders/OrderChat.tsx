@@ -108,7 +108,7 @@ export function OrderChat({
               <p
                 className={cn(
                   "whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm",
-                  mine ? "rounded-br-sm bg-amber text-ink" : "rounded-bl-sm bg-paper text-ink",
+                  mine ? "rounded-br-sm bg-brand text-white" : "rounded-bl-sm bg-paper text-ink",
                 )}
               >
                 {m.body}
@@ -133,7 +133,7 @@ export function OrderChat({
             maxLength={2000}
             disabled={sending}
             autoFocus
-            className="flex-1 rounded-lg border border-line-strong bg-paper px-3.5 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber/60"
+            className="flex-1 rounded-lg border border-line-strong bg-paper px-3.5 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand/60"
           />
           <Button type="submit" size="sm" disabled={sending || !draft.trim()}>
             <Send size={14} /> {t.orderChat.send}

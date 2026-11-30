@@ -91,7 +91,7 @@ export function StoreView({ storeId, purchased }: { storeId: string; purchased: 
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink text-amber">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white">
             <Tv size={22} />
           </span>
           <div>
