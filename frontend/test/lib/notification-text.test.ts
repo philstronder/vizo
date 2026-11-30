@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/i18n/dictionaries";
+import { formatCurrency } from "@/lib/format";
 import { notificationText } from "@/lib/notification-text";
 import type { Notification } from "@/types";
 
@@ -110,6 +111,77 @@ describe("notificationText", () => {
     expect(notificationText(rejected, getDictionary("en-US"), "en-US")).toEqual({
       title: "Proof of residency not approved",
       body: "Reason: Blurry photo. Send a new photo to try again.",
+    });
+  });
+});
+
+describe("notificationText for each listing notification type", () => {
+  const en = getDictionary("en-US");
+  const tn = en.notification;
+  const n = (type: string, params: Notification["params"]): Notification => ({ ...base, type, params }) as Notification;
+  const p = { listingTitle: "Bike", actorName: "Ana" };
+
+  it("tells a seller their item sold, for store and held orders", () => {
+    expect(notificationText(n("sold", { ...p, variant: "store" }), en, "en-US")).toEqual({
+      title: tn.sold("Bike"),
+      body: tn.soldBodyStore,
+    });
+    expect(notificationText(n("sold", p), en, "en-US").body).toBe(tn.soldBodyHeld);
+  });
+
+  it("shows bid and payment amounts as currency", () => {
+    const amount = formatCurrency(1500, "en-US");
+    expect(notificationText(n("new_bid", { ...p, amount: 1500 }), en, "en-US")).toEqual({
+      title: tn.newBid("Bike"),
+      body: tn.newBidBody(amount),
+    });
+    expect(notificationText(n("payment_released", { ...p, amount: 1500 }), en, "en-US")).toEqual({
+      title: tn.paymentReleased,
+      body: tn.paymentReleasedBody(amount, "Bike"),
+    });
+    expect(notificationText(n("new_bid", p), en, "en-US").body).toBe(tn.newBidBody(""));
+  });
+
+  it("titles listing questions by the listing", () => {
+    expect(notificationText(n("message", p), en, "en-US").title).toBe(tn.listingMessage("Bike"));
+  });
+
+  it("renders meetup and cancellation notifications", () => {
+    expect(notificationText(n("meetup_proposed", p), en, "en-US")).toEqual({
+      title: tn.meetupProposed("Bike"),
+      body: tn.meetupProposedBody("Ana"),
+    });
+    expect(notificationText(n("meetup_confirmed", p), en, "en-US")).toEqual({
+      title: tn.meetupConfirmed("Bike"),
+      body: tn.meetupConfirmedBody("Ana"),
+    });
+    expect(notificationText(n("order_cancelled", { ...p, variant: "byBuyer" }), en, "en-US")).toEqual({
+      title: tn.orderCancelled("Bike"),
+      body: tn.orderCancelledByBuyer("Ana"),
+    });
+    expect(notificationText(n("order_cancelled", p), en, "en-US").body).toBe(tn.orderCancelledBySeller("Ana"));
+  });
+
+  it("uses an empty actor name when none was stored", () => {
+    expect(notificationText(n("delivery_confirmed", { listingTitle: "Bike" }), en, "en-US").body).toBe(
+      tn.deliveryConfirmedBody(""),
+    );
+    expect(
+      notificationText(n("residency_submitted", { buildingName: "Aurora" }), en, "en-US").title,
+    ).toBe(tn.residencySubmitted("", "Aurora"));
+  });
+
+  it("uses the generic rejection text when no reason was given", () => {
+    expect(notificationText(n("residency_rejected", { buildingName: "Aurora" }), en, "en-US").body).toBe(
+      tn.residencyRejectedBody,
+    );
+  });
+
+  it("keeps the stored text for unknown types", () => {
+    expect(notificationText(n("something_new", p), en, "en-US")).toEqual({ title: base.title, body: base.body });
+    expect(notificationText(n("something_new", { buildingName: "Aurora" }), en, "en-US")).toEqual({
+      title: base.title,
+      body: base.body,
     });
   });
 });
