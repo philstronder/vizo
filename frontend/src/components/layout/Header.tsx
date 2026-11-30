@@ -200,7 +200,14 @@ export function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-line bg-cream px-4 py-3 sm:hidden">
+        <div
+          className="border-t border-line bg-cream px-4 py-3 sm:hidden"
+          // Close the menu once any of its items is chosen.
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a, button"))
+              setMobileOpen(false);
+          }}
+        >
           {user ? (
             <div className="flex flex-col gap-2">
               {!isViewer && (
