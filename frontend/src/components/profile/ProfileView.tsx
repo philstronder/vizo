@@ -72,7 +72,7 @@ export function ProfileView() {
             {user.verificationStatus === "rejected" ? (
               <ShieldX size={20} className="mt-0.5 shrink-0 text-danger" />
             ) : (
-              <Clock size={20} className="mt-0.5 shrink-0 text-amber-600" />
+              <Clock size={20} className="mt-0.5 shrink-0 text-brand-600" />
             )}
             <div>
               <p className="font-bold text-ink">

@@ -16,7 +16,7 @@ export function StarRating({ value, size = 14, className }: { value: number; siz
           <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
             <Star size={size} className="absolute inset-0 text-line-strong" />
             <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star size={size} className="fill-amber text-amber-500" />
+              <Star size={size} className="fill-brand text-brand-500" />
             </span>
           </span>
         );
@@ -44,7 +44,7 @@ export function StarInput({ value, onChange, size = 28 }: { value: number; onCha
           onMouseEnter={() => setHover(n)}
           className="rounded p-0.5 transition-transform hover:scale-110"
         >
-          <Star size={size} className={n <= shown ? "fill-amber text-amber-500" : "text-line-strong"} />
+          <Star size={size} className={n <= shown ? "fill-brand text-brand-500" : "text-line-strong"} />
         </button>
       ))}
     </div>

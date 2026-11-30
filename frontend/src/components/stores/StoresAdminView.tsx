@@ -61,7 +61,7 @@ export function StoresAdminView() {
             <Link key={store.id} href={storeHref(store.id)} className="block group">
               <Card className="h-full transition-shadow group-hover:shadow-md">
                 <CardBody className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink text-amber">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
                     <StoreIcon size={18} />
                   </span>
                   <div className="min-w-0">

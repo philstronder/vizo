@@ -20,7 +20,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-400 outline-none transition-shadow focus:ring-2 focus:ring-amber/60 focus:border-amber-500",
+        "w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-400 outline-none transition-shadow focus:ring-2 focus:ring-brand/60 focus:border-brand-500",
         className
       )}
       {...props}
@@ -32,7 +32,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-400 outline-none transition-shadow focus:ring-2 focus:ring-amber/60 focus:border-amber-500 min-h-24 resize-y",
+        "w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-400 outline-none transition-shadow focus:ring-2 focus:ring-brand/60 focus:border-brand-500 min-h-24 resize-y",
         className
       )}
       {...props}
@@ -48,7 +48,7 @@ export function Select({
   return (
     <select
       className={cn(
-        "w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink outline-none transition-shadow focus:ring-2 focus:ring-amber/60 focus:border-amber-500",
+        "w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink outline-none transition-shadow focus:ring-2 focus:ring-brand/60 focus:border-brand-500",
         className
       )}
       {...props}
@@ -89,7 +89,7 @@ export function Checkbox({
     <label className={cn("flex items-center gap-2 text-sm text-ink-600 cursor-pointer select-none", className)}>
       <input
         type="checkbox"
-        className="h-4 w-4 rounded border-line-strong text-amber-600 accent-amber focus:ring-amber/60"
+        className="h-4 w-4 rounded border-line-strong text-brand-600 accent-brand focus:ring-brand/60"
         {...props}
       />
       {label}
@@ -106,7 +106,7 @@ export function Radio({
     <label className={cn("flex items-center gap-2 text-sm text-ink-600 cursor-pointer select-none", className)}>
       <input
         type="radio"
-        className="h-4 w-4 border-line-strong text-amber-600 accent-amber focus:ring-amber/60"
+        className="h-4 w-4 border-line-strong text-brand-600 accent-brand focus:ring-brand/60"
         {...props}
       />
       {label}

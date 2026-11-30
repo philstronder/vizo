@@ -28,8 +28,8 @@ const styles = StyleSheet.create({
     backgroundColor: BACKGROUND_COLOR,
   },
   title: { fontSize: 20, fontWeight: '600', color: TEXT_COLOR, marginBottom: 8 },
-  body: { fontSize: 15, color: '#4a4738', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
-  button: { backgroundColor: '#f2b705', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 999 },
-  buttonPressed: { backgroundColor: '#e2a900' },
-  buttonText: { fontSize: 16, fontWeight: '600', color: TEXT_COLOR },
+  body: { fontSize: 15, color: '#454b46', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
+  button: { backgroundColor: '#4f7d5c', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 999 },
+  buttonPressed: { backgroundColor: '#466f52' },
+  buttonText: { fontSize: 16, fontWeight: '600', color: '#ffffff' },
 });

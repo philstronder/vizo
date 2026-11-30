@@ -86,7 +86,7 @@ export function Header() {
         </button>
 
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-amber font-black text-lg">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
             M
           </span>
           <span className="font-black text-lg tracking-tight text-ink hidden sm:inline">
@@ -116,7 +116,7 @@ export function Header() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.header.searchPlaceholder}
-                className="w-full rounded-full border border-line-strong bg-paper py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-amber/60 focus:border-amber-500"
+                className="w-full rounded-full border border-line-strong bg-paper py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-brand/60 focus:border-brand-500"
               />
             </div>
           </form>
@@ -368,7 +368,7 @@ function StoreModeHeader({ storeId }: { storeId: string }) {
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
         <Link href={home} className="flex items-center gap-2 shrink-0">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-amber font-black text-lg">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
             M
           </span>
           <span className="font-black text-lg tracking-tight text-ink hidden sm:inline">
@@ -407,7 +407,7 @@ function BareHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-amber font-black text-lg">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
           M
         </span>
         <span className="font-black text-lg tracking-tight text-ink hidden sm:inline">

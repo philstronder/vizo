@@ -65,7 +65,7 @@ export function ViewerRegisterForm({ storeId, next }: { storeId: string; next?: 
       footer={
         <>
           {t.auth.viewerRegister.haveAccount}{" "}
-          <Link href={`/login?next=${encodeURIComponent(destination)}`} className="font-semibold text-amber-600 hover:underline">
+          <Link href={`/login?next=${encodeURIComponent(destination)}`} className="font-semibold text-brand-600 hover:underline">
             {t.auth.register.signIn}
           </Link>
         </>

@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --color-cream: #faf6ec;
-  --color-cream-100: #f3ecd9;
-  --color-paper: #fffdf7;
-  --color-ink: #1e1c15;
-  --color-ink-600: #4a4738;
-  --color-ink-400: #8b876f;
-  --color-line: #e6ddc4;
-  --color-line-strong: #d8cba3;
+  --color-cream: #f6f5ee;
+  --color-cream-100: #ebeae0;
+  --color-paper: #fdfdf8;
+  --color-ink: #1c211d;
+  --color-ink-600: #454b46;
+  --color-ink-400: #7c827c;
+  --color-line: #e2e3d8;
+  --color-line-strong: #cfd2c3;
 
-  --color-amber: #f2b705;
-  --color-amber-500: #e2a900;
-  --color-amber-600: #c99400;
-  --color-amber-100: #fdf0c4;
+  --color-brand: #4f7d5c;
+  --color-brand-500: #466f52;
+  --color-brand-600: #3b5e45;
+  --color-brand-100: #e0e9de;
 
-  --color-success: #2f7a4f;
-  --color-success-bg: #e3f1e6;
+  --color-success: #16845a;
+  --color-success-bg: #dff1e7;
   --color-danger: #b6412f;
   --color-danger-bg: #fbe9e4;
-  --color-info: #2f6a7a;
-  --color-info-bg: #e4f0f1;
+  --color-info: #2f5f7a;
+  --color-info-bg: #e3edf2;
 
   --background: var(--color-cream);
   --foreground: var(--color-ink);
@@ -36,10 +36,10 @@
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
 
-  --color-amber: var(--color-amber);
-  --color-amber-500: var(--color-amber-500);
-  --color-amber-600: var(--color-amber-600);
-  --color-amber-100: var(--color-amber-100);
+  --color-brand: var(--color-brand);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-100: var(--color-brand-100);
 
   --color-success: var(--color-success);
   --color-success-bg: var(--color-success-bg);
@@ -62,5 +62,5 @@ body {
 }
 
 ::selection {
-  background: var(--color-amber-100);
+  background: var(--color-brand-100);
 }

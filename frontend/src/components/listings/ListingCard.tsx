@@ -33,7 +33,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
             )}
             {listing.status === "ended" && <Badge tone="danger">{t.listing.status.ended}</Badge>}
             {listing.status === "active" && isAuction && (
-              <Badge tone="amber">
+              <Badge tone="brand">
                 <Gavel size={12} /> {t.listing.auction}
               </Badge>
             )}

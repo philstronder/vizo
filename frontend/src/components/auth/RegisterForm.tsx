@@ -89,7 +89,7 @@ function ResidentRegisterForm({ next }: { next?: string }) {
       footer={
         <>
           {t.auth.register.alreadyVerified}{" "}
-          <Link href={safeNext(next) ? `/login?next=${encodeURIComponent(destination)}` : "/login"} className="font-semibold text-amber-600 hover:underline">
+          <Link href={safeNext(next) ? `/login?next=${encodeURIComponent(destination)}` : "/login"} className="font-semibold text-brand-600 hover:underline">
             {t.auth.register.signIn}
           </Link>
         </>
@@ -132,7 +132,7 @@ function ResidentRegisterForm({ next }: { next?: string }) {
             <button
               type="button"
               onClick={() => setCreatingCondominium(false)}
-              className="mb-4 text-sm font-semibold text-amber-600 hover:underline"
+              className="mb-4 text-sm font-semibold text-brand-600 hover:underline"
             >
               {t.auth.register.chooseFromList}
             </button>
@@ -145,7 +145,7 @@ function ResidentRegisterForm({ next }: { next?: string }) {
               <button
                 type="button"
                 onClick={() => setCreatingCondominium(true)}
-                className="font-semibold text-amber-600 hover:underline"
+                className="font-semibold text-brand-600 hover:underline"
               >
                 {t.auth.register.addCondominium}
               </button>

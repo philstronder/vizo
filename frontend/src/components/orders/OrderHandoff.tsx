@@ -98,7 +98,7 @@ export function OrderHandoff({
         <div
           className={cn(
             "rounded-lg px-3 py-2 text-xs text-ink-600",
-            awaitingMyConfirmation ? "border border-amber-500/60 bg-amber-100/60" : "bg-cream-100",
+            awaitingMyConfirmation ? "border border-brand-500/60 bg-brand-100/60" : "bg-cream-100",
           )}
         >
           {awaitingMyConfirmation && (
@@ -169,7 +169,7 @@ export function OrderHandoff({
       )}
 
       {isOpen && otherConfirmed && !iConfirmed && (
-        <p className="rounded-lg bg-amber-100/60 px-3 py-2 text-xs font-medium text-ink">
+        <p className="rounded-lg bg-brand-100/60 px-3 py-2 text-xs font-medium text-ink">
           {t.orders.otherConfirmed(otherName)}
         </p>
       )}

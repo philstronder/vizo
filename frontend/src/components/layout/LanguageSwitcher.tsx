@@ -55,7 +55,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             lang={l}
             onClick={() => !active && setLocale(l)}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber/60",
+              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/60",
               active ? "bg-ink text-cream" : "text-ink-600 hover:bg-cream-100",
             )}
           >

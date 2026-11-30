@@ -58,7 +58,7 @@ export function PhotoUploader({
             type="button"
             disabled={processing}
             onClick={() => inputRef.current?.click()}
-            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong text-ink-400 hover:border-amber-500 hover:text-amber-600 disabled:opacity-50"
+            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong text-ink-400 hover:border-brand-500 hover:text-brand-600 disabled:opacity-50"
           >
             <Camera size={18} />
             <span className="text-[10px] font-medium">{processing ? t.photos.adding : t.photos.add}</span>

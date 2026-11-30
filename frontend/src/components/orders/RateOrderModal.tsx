@@ -58,7 +58,7 @@ export function RateOrderModal({
     <Modal open={open} onClose={onClose} title={t.rate.title(target === "seller" ? order.sellerName : order.buyerName)}>
       <form onSubmit={handleSubmit}>
         {confirmsHandoff && (
-          <p className="mb-2 rounded-lg bg-amber-100/60 px-3 py-2 text-xs font-medium text-ink">
+          <p className="mb-2 rounded-lg bg-brand-100/60 px-3 py-2 text-xs font-medium text-ink">
             {target === "seller" ? t.rate.requiredToConfirmSeller : t.rate.requiredToConfirmBuyer}
           </p>
         )}

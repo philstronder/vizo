@@ -1,13 +1,13 @@
 import { cn } from "@/lib/cn";
 import type { ReactNode } from "react";
 
-type Tone = "success" | "danger" | "info" | "amber" | "neutral";
+type Tone = "success" | "danger" | "info" | "brand" | "neutral";
 
 const toneClasses: Record<Tone, string> = {
   success: "bg-success-bg text-success",
   danger: "bg-danger-bg text-danger",
   info: "bg-info-bg text-info",
-  amber: "bg-amber-100 text-amber-600",
+  brand: "bg-brand-100 text-brand-600",
   neutral: "bg-cream-100 text-ink-600",
 };
 
