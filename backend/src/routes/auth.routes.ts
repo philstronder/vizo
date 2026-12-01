@@ -10,8 +10,7 @@ import { badRequest, conflict, notFound, unauthorized } from "../lib/http-error"
 import { notifyResidencySubmitted, toSessionUser } from "../lib/residency";
 import { requireAuth } from "../middleware/auth";
 import { env } from "../lib/env";
-import { sendMail } from "../lib/mailer";
-import { RESET_TOKEN_TTL_MINUTES, createPasswordResetToken, resetPasswordWithToken } from "../db/password-resets";
+import { resetPasswordWithToken } from "../db/password-resets";
 
 export const authRouter = Router();
 
@@ -124,54 +123,13 @@ authRouter.post("/login", async (req, res, next) => {
   }
 });
 
-// Emails a link to choose a new password. Answers the same whether or not the
-// email has an account, so the form can't be used to find out who signed up.
-const forgotPasswordSchema = z.object({
-  email: z.email(),
-  locale: z.enum(["pt-BR", "en-US"]).default("pt-BR"),
-});
-
-const resetEmail = {
-  "pt-BR": (name: string, link: string) => ({
-    subject: "Redefina sua senha do MyVizo",
-    text:
-      `Olá, ${name}!\n\nRecebemos um pedido para redefinir a senha da sua conta no MyVizo. ` +
-      `Para escolher uma nova senha, abra este link em até ${RESET_TOKEN_TTL_MINUTES} minutos:\n\n${link}\n\n` +
-      "Se você não fez esse pedido, ignore este e-mail: sua senha continua a mesma.",
-  }),
-  "en-US": (name: string, link: string) => ({
-    subject: "Reset your MyVizo password",
-    text:
-      `Hi ${name},\n\nWe received a request to reset the password for your MyVizo account. ` +
-      `To choose a new password, open this link within ${RESET_TOKEN_TTL_MINUTES} minutes:\n\n${link}\n\n` +
-      "If you didn't ask for this, ignore this email: your password stays the same.",
-  }),
-};
-
-authRouter.post("/forgot-password", async (req, res, next) => {
-  try {
-    const { email, locale } = forgotPasswordSchema.parse(req.body);
-    const user = await findUserByEmail(email);
-    const token = user ? await createPasswordResetToken(user.id) : null;
-    if (user && token) {
-      const link = `${env.appUrl}/reset-password?token=${encodeURIComponent(token)}`;
-      // Not awaited, so the answer takes as long whether or not the account exists.
-      sendMail({ to: user.email, ...resetEmail[locale](user.name, link) }).catch((err) =>
-        console.error("Failed to send password reset email:", err)
-      );
-    }
-    res.status(204).end();
-  } catch (err) {
-    next(err);
-  }
-});
-
 const resetPasswordSchema = z.object({
   token: z.string().min(1),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
-// Sets the new password from an emailed link, and signs the user in.
+// Sets the new password from a reset link (see `npm run user:reset-link`), and
+// signs the user in.
 authRouter.post("/reset-password", async (req, res, next) => {
   try {
     const input = resetPasswordSchema.parse(req.body);

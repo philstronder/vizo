@@ -1,13 +1,12 @@
 import request from "supertest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../../src/app";
 import { pool } from "../../src/db/pool";
-import { sendMail } from "../../src/lib/mailer";
+import { findUserByEmail } from "../../src/db/users";
+import { createPasswordResetToken } from "../../src/db/password-resets";
 
-// Forgot password against the real tables: the emailed token, its single use,
-// expiry and cooldown. The email itself is captured instead of sent.
-
-vi.mock("../../src/lib/mailer", () => ({ sendMail: vi.fn(async () => {}) }));
+// Password reset links against the real tables: the token an admin hands out
+// (npm run user:reset-link), its single use and expiry.
 
 const viewer = {
   accountType: "viewer",
@@ -25,26 +24,22 @@ const viewer = {
   },
 };
 
-async function requestLink(email = viewer.email): Promise<string> {
-  vi.mocked(sendMail).mockClear();
-  const res = await request(app).post("/api/auth/forgot-password").send({ email });
-  expect(res.status).toBe(204);
-  const text = vi.mocked(sendMail).mock.calls[0][0].text;
-  return new URL(text.match(/https?:\/\/\S+/)![0]).searchParams.get("token")!;
+async function newToken(): Promise<string> {
+  const user = await findUserByEmail(viewer.email);
+  return createPasswordResetToken(user!.id);
 }
 
+const reset = (token: string, password: string) =>
+  request(app).post("/api/auth/reset-password").send({ token, password });
 const signIn = (password: string) => request(app).post("/api/auth/login").send({ email: viewer.email, password });
 
 beforeEach(async () => {
-  vi.mocked(sendMail).mockClear();
   await request(app).post("/api/auth/register").send(viewer);
 });
 
 describe("password reset", () => {
-  it("sets a new password from the emailed link and signs the user in", async () => {
-    const token = await requestLink();
-
-    const res = await request(app).post("/api/auth/reset-password").send({ token, password: "newpass1" });
+  it("sets a new password from the link and signs the user in", async () => {
+    const res = await reset(await newToken(), "newpass1");
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ email: viewer.email });
     expect(String(res.headers["set-cookie"])).toMatch(/vizo_token=/);
@@ -53,55 +48,39 @@ describe("password reset", () => {
     expect((await signIn("newpass1")).status).toBe(200);
   });
 
-  it("stores only a hash of the token", async () => {
-    const token = await requestLink();
-    const { rows } = await pool.query<{ token_hash: string }>("SELECT token_hash FROM password_reset_tokens");
+  it("stores only a hash of the token, valid for a day", async () => {
+    const token = await newToken();
+    const { rows } = await pool.query<{ token_hash: string; hours: number }>(
+      "SELECT token_hash, EXTRACT(EPOCH FROM expires_at - created_at) / 3600 AS hours FROM password_reset_tokens"
+    );
     expect(rows).toHaveLength(1);
     expect(rows[0].token_hash).not.toBe(token);
+    expect(Number(rows[0].hours)).toBeCloseTo(24);
   });
 
   it("works only once", async () => {
-    const token = await requestLink();
-    await request(app).post("/api/auth/reset-password").send({ token, password: "newpass1" });
-    const again = await request(app).post("/api/auth/reset-password").send({ token, password: "newpass2" });
+    const token = await newToken();
+    await reset(token, "newpass1");
+    const again = await reset(token, "newpass2");
     expect(again.status).toBe(400);
     expect(again.body.code).toBe("reset_link_invalid");
     expect((await signIn("newpass1")).status).toBe(200);
   });
 
   it("expires", async () => {
-    const token = await requestLink();
+    const token = await newToken();
     await pool.query("UPDATE password_reset_tokens SET expires_at = now() - interval '1 second'");
-    const res = await request(app).post("/api/auth/reset-password").send({ token, password: "newpass1" });
-    expect(res.body.code).toBe("reset_link_invalid");
+    expect((await reset(token, "newpass1")).body.code).toBe("reset_link_invalid");
   });
 
-  it("sends at most one email a minute, and a newer link voids the older one", async () => {
-    const first = await requestLink();
-    vi.mocked(sendMail).mockClear();
-
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: viewer.email });
-    expect(res.status).toBe(204);
-    expect(sendMail).not.toHaveBeenCalled();
-
-    await pool.query("UPDATE password_reset_tokens SET created_at = now() - interval '2 minutes'");
-    const second = await requestLink();
-
-    const stale = await request(app).post("/api/auth/reset-password").send({ token: first, password: "newpass1" });
-    expect(stale.body.code).toBe("reset_link_invalid");
-    const fresh = await request(app).post("/api/auth/reset-password").send({ token: second, password: "newpass1" });
-    expect(fresh.status).toBe(200);
+  it("voids an older link when a newer one is made", async () => {
+    const first = await newToken();
+    const second = await newToken();
+    expect((await reset(first, "newpass1")).body.code).toBe("reset_link_invalid");
+    expect((await reset(second, "newpass1")).status).toBe(200);
   });
 
   it("rejects a made-up token", async () => {
-    const res = await request(app).post("/api/auth/reset-password").send({ token: "made-up", password: "newpass1" });
-    expect(res.body.code).toBe("reset_link_invalid");
-  });
-
-  it("answers the same for an unknown email without creating a token", async () => {
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: "nobody@example.com" });
-    expect(res.status).toBe(204);
-    const { rows } = await pool.query("SELECT 1 FROM password_reset_tokens");
-    expect(rows).toHaveLength(0);
+    expect((await reset("made-up", "newpass1")).body.code).toBe("reset_link_invalid");
   });
 });

@@ -12,7 +12,7 @@ import { ApiError } from "@/lib/api";
 import { errorMessage } from "@/lib/error-message";
 import { storeHref, useStoreMode } from "@/lib/store-mode";
 
-// Opened from the password reset email; `token` comes from its link.
+// Opened from a password reset link an admin sent; `token` comes from it.
 export function ResetPasswordForm({ token }: { token?: string }) {
   const router = useRouter();
   const storeId = useStoreMode();
@@ -45,19 +45,21 @@ export function ResetPasswordForm({ token }: { token?: string }) {
 
   const footer = (
     <Link href="/login" className="font-semibold text-brand-600 hover:underline">
-      {t.auth.forgotPassword.backToSignIn}
+      {t.auth.resetPassword.backToSignIn}
     </Link>
   );
 
+  // There's no self-service way to get a new link yet: an admin makes one with
+  // `npm run user:reset-link`, so the page just says to ask for it.
   if (linkInvalid) {
     return (
       <AuthShell
         title={t.auth.resetPassword.title}
         subtitle={error ?? t.auth.resetPassword.missingToken}
-        footer={footer}
+        footer={null}
       >
-        <Button href="/forgot-password" fullWidth>
-          {t.auth.resetPassword.requestNew}
+        <Button href="/login" fullWidth>
+          {t.auth.resetPassword.backToSignIn}
         </Button>
       </AuthShell>
     );

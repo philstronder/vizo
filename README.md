@@ -36,10 +36,6 @@ residency. New residents wait for review before they can use their community
 (see [Building admins](#building-admins)). Locally, make yourself an admin
 (below) and approve your own test accounts at `/verifications`.
 
-**Forgot password** (`/forgot-password`, linked from the sign-in page) emails a
-reset link that works once, for an hour. Locally there's no mail server, so the
-backend prints the email, link included, to its console.
-
 ## Tests
 
 Every suite runs in CI on each push to `main` and every pull request (see
@@ -136,6 +132,18 @@ cd backend
 npm run user:make-admin -- someone@example.com   # add --revoke to undo
 ```
 
+**Forgot password.** We don't send email yet, so password resets go through an
+admin. Generate a link and send it to the person yourself (WhatsApp, etc.):
+
+```bash
+cd backend
+npm run user:reset-link -- someone@example.com   # on the server: user:reset-link:prod
+```
+
+The link (built from `APP_URL`, or the first `CORS_ORIGIN`) opens
+`/reset-password`, where they choose a new password and are signed in. It works
+once, for 24 hours, and generating a new one voids the old one.
+
 ## Building admins
 
 Residents prove they live in their condominium with a photo of a utility bill,
@@ -160,10 +168,6 @@ codes always point at the public site, even when generated from another host.
 
 See `backend/docs/aws-rds-setup.md` for setting up the Postgres database on
 Amazon RDS, plus notes on hosting the backend and frontend.
-
-Set `SMTP_URL` and `MAIL_FROM` on the backend so password reset emails are
-actually sent (any SMTP provider works, e.g. Amazon SES), and `APP_URL` if the
-frontend isn't served from the first `CORS_ORIGIN`. See `backend/.env.example`.
 
 ## License
 

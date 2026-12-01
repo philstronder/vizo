@@ -6,8 +6,7 @@ import { createCondominium, findCondominiumByName } from "../../src/db/condomini
 import { hashPassword } from "../../src/lib/password";
 import { notifyResidencySubmitted } from "../../src/lib/residency";
 import { AUTH_COOKIE_NAME, verifyAuthToken } from "../../src/lib/jwt";
-import { createPasswordResetToken, resetPasswordWithToken } from "../../src/db/password-resets";
-import { sendMail } from "../../src/lib/mailer";
+import { resetPasswordWithToken } from "../../src/db/password-resets";
 import { BUYER_ID, authCookie, makeUserRow } from "./fixtures";
 
 vi.mock("../../src/db/users", async (importOriginal) => ({
@@ -28,10 +27,8 @@ vi.mock("../../src/lib/residency", async (importOriginal) => ({
 }));
 vi.mock("../../src/db/password-resets", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/db/password-resets")>()),
-  createPasswordResetToken: vi.fn(),
   resetPasswordWithToken: vi.fn(),
 }));
-vi.mock("../../src/lib/mailer", () => ({ sendMail: vi.fn() }));
 vi.mock("../../src/db/condominiums", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/db/condominiums")>()),
   createCondominium: vi.fn(),
@@ -290,58 +287,6 @@ describe("POST /api/auth/logout", () => {
     const res = await request(app).post("/api/auth/logout");
     expect(res.status).toBe(204);
     expect(String(res.headers["set-cookie"])).toMatch(new RegExp(`${AUTH_COOKIE_NAME}=;`));
-  });
-});
-
-describe("POST /api/auth/forgot-password", () => {
-  beforeEach(() => {
-    vi.mocked(sendMail).mockResolvedValue();
-    vi.mocked(createPasswordResetToken).mockResolvedValue("tok-123");
-  });
-
-  it("emails a reset link in the requested language", async () => {
-    vi.mocked(findUserByEmail).mockResolvedValue(makeUserRow());
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: "ana@example.com", locale: "en-US" });
-    expect(res.status).toBe(204);
-    expect(createPasswordResetToken).toHaveBeenCalledWith(BUYER_ID);
-    const mail = vi.mocked(sendMail).mock.calls[0][0];
-    expect(mail).toMatchObject({ to: "ana@example.com", subject: "Reset your MyVizo password" });
-    expect(mail.text).toContain("http://localhost:3000/reset-password?token=tok-123");
-  });
-
-  it("writes in Portuguese by default", async () => {
-    vi.mocked(findUserByEmail).mockResolvedValue(makeUserRow());
-    await request(app).post("/api/auth/forgot-password").send({ email: "ana@example.com" });
-    expect(vi.mocked(sendMail).mock.calls[0][0].subject).toBe("Redefina sua senha do MyVizo");
-  });
-
-  it("answers the same for an email without an account, and sends nothing", async () => {
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: "nobody@example.com" });
-    expect(res.status).toBe(204);
-    expect(createPasswordResetToken).not.toHaveBeenCalled();
-    expect(sendMail).not.toHaveBeenCalled();
-  });
-
-  it("doesn't send another email while a recent link is still cooling down", async () => {
-    vi.mocked(findUserByEmail).mockResolvedValue(makeUserRow());
-    vi.mocked(createPasswordResetToken).mockResolvedValue(null);
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: "ana@example.com" });
-    expect(res.status).toBe(204);
-    expect(sendMail).not.toHaveBeenCalled();
-  });
-
-  it("still answers when the email can't be sent", async () => {
-    vi.mocked(findUserByEmail).mockResolvedValue(makeUserRow());
-    vi.mocked(sendMail).mockRejectedValue(new Error("SMTP down"));
-    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: "ana@example.com" });
-    expect(res.status).toBe(204);
-    await vi.waitFor(() => expect(errors).toHaveBeenCalled());
-  });
-
-  it("requires a valid email", async () => {
-    const res = await request(app).post("/api/auth/forgot-password").send({ email: "nope" });
-    expect(res.status).toBe(400);
   });
 });
 

@@ -374,9 +374,10 @@ ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'residency_submitted';
 ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'residency_approved';
 ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'residency_rejected';
 
--- Forgot password. The emailed link carries a random token; only its SHA-256
--- is stored, so a leaked table can't be used to reset anyone's password. A
--- token works once and for an hour, and asking for a new link voids the old ones.
+-- Password reset links (`npm run user:reset-link`). The link carries a random
+-- token; only its SHA-256 is stored, so a leaked table can't be used to reset
+-- anyone's password. A token works once and for a day, and a newer link voids
+-- the old ones.
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   token_hash        TEXT PRIMARY KEY,
   user_id           UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,

@@ -2,34 +2,38 @@ import { createHash, randomBytes } from "node:crypto";
 import { pool } from "./pool";
 import type { UserRow } from "./users";
 
-// How long an emailed reset link works.
-export const RESET_TOKEN_TTL_MINUTES = 60;
-// At most one email per account in this window, so the form can't be used to
-// flood someone's inbox.
-const RESEND_COOLDOWN_SECONDS = 60;
+// How long a reset link works. Links are handed over by an admin (see
+// reset-link.ts) rather than emailed, so they get a day instead of an hour.
+export const RESET_TOKEN_TTL_HOURS = 24;
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-// A new single-use token for the user, voiding any earlier ones. Null when a
-// link was already sent moments ago.
-export async function createPasswordResetToken(userId: string): Promise<string | null> {
+// A new single-use token for the user, voiding any earlier ones. Only its
+// SHA-256 is stored.
+export async function createPasswordResetToken(userId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
-  const { rowCount } = await pool.query(
-    `WITH recent AS (
-       SELECT 1 FROM password_reset_tokens
-       WHERE user_id = $1 AND created_at > now() - make_interval(secs => $4)
-     ), voided AS (
-       UPDATE password_reset_tokens SET used_at = now()
-       WHERE user_id = $1 AND used_at IS NULL AND NOT EXISTS (SELECT 1 FROM recent)
-     )
-     INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
-     SELECT $2, $1, now() + make_interval(mins => $3)
-     WHERE NOT EXISTS (SELECT 1 FROM recent)`,
-    [userId, hashToken(token), RESET_TOKEN_TTL_MINUTES, RESEND_COOLDOWN_SECONDS]
-  );
-  return rowCount ? token : null;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
+      [userId]
+    );
+    await client.query(
+      `INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
+       VALUES ($1, $2, now() + make_interval(hours => $3))`,
+      [hashToken(token), userId, RESET_TOKEN_TTL_HOURS]
+    );
+    await client.query("COMMIT");
+    return token;
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 // Sets the new password if the token is valid, unused and unexpired, and

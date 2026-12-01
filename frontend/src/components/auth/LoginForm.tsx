@@ -70,11 +70,7 @@ export function LoginForm({ next }: { next?: string }) {
             placeholder="••••••••"
           />
         </FieldGroup>
-        <p className="-mt-2 mb-4 text-right text-sm">
-          <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">
-            {t.auth.login.forgotPassword}
-          </Link>
-        </p>
+        <p className="-mt-2 mb-4 text-right text-sm text-ink-400">{t.auth.login.forgotPassword}</p>
         {error && <p className="mb-3 text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" fullWidth disabled={submitting}>
           {submitting ? t.auth.login.submitting : t.auth.login.submit}
