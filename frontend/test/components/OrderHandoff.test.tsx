@@ -206,18 +206,14 @@ describe("OrderHandoff", () => {
     );
     const { user } = renderHandoff(makeOrder(), "seller");
 
-    // The input only takes future times, so pick one a year from now (the
-    // tests run in UTC, so the local time reads the same as the ISO one).
-    const nextYear = new Date().getUTCFullYear() + 1;
-
     await user.click(button("Suggest another time")!);
     const input = screen.getByLabelText("New meetup time");
-    await user.type(input, `${nextYear}-03-01T09:15`);
+    await user.type(input, "2026-12-01T09:15");
     await user.click(button("Suggest time")!);
 
     expect(proposeMeetup).toHaveBeenCalledWith(
       "o1",
-      `${nextYear}-03-01T09:15:00.000Z`,
+      "2026-12-01T09:15:00.000Z",
     );
     await waitFor(() =>
       expect(
