@@ -132,6 +132,18 @@ cd backend
 npm run user:make-admin -- someone@example.com   # add --revoke to undo
 ```
 
+**Forgot password.** We don't send email yet, so password resets go through an
+admin. Generate a link and send it to the person yourself (WhatsApp, etc.):
+
+```bash
+cd backend
+npm run user:reset-link -- someone@example.com   # on the server: user:reset-link:prod
+```
+
+The link (built from `APP_URL`, or the first `CORS_ORIGIN`) opens
+`/reset-password`, where they choose a new password and are signed in. It works
+once, for 24 hours, and generating a new one voids the old one.
+
 ## Building admins
 
 Residents prove they live in their condominium with a photo of a utility bill,

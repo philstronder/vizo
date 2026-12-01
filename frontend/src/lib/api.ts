@@ -104,6 +104,14 @@ export async function login(
   });
 }
 
+// Sets a new password from a reset link's token, and signs the user in.
+export async function resetPassword(token: string, password: string): Promise<AuthUser> {
+  return request("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}
+
 // Building residents join their building's community; TV store viewers
 // only shop in stores and give a phone and delivery address instead.
 export type RegisterPayload = {

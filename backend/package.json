@@ -11,6 +11,8 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:migrate:prod": "node dist/db/migrate.js",
     "user:make-admin": "tsx src/db/make-admin.ts",
+    "user:reset-link": "tsx src/db/reset-link.ts",
+    "user:reset-link:prod": "node dist/db/reset-link.js",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",

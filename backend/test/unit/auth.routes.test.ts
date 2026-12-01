@@ -6,6 +6,7 @@ import { createCondominium, findCondominiumByName } from "../../src/db/condomini
 import { hashPassword } from "../../src/lib/password";
 import { notifyResidencySubmitted } from "../../src/lib/residency";
 import { AUTH_COOKIE_NAME, verifyAuthToken } from "../../src/lib/jwt";
+import { resetPasswordWithToken } from "../../src/db/password-resets";
 import { BUYER_ID, authCookie, makeUserRow } from "./fixtures";
 
 vi.mock("../../src/db/users", async (importOriginal) => ({
@@ -23,6 +24,10 @@ vi.mock("../../src/db/residency", async (importOriginal) => ({
 vi.mock("../../src/lib/residency", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/lib/residency")>()),
   notifyResidencySubmitted: vi.fn(async () => {}),
+}));
+vi.mock("../../src/db/password-resets", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/db/password-resets")>()),
+  resetPasswordWithToken: vi.fn(),
 }));
 vi.mock("../../src/db/condominiums", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/db/condominiums")>()),
@@ -282,5 +287,32 @@ describe("POST /api/auth/logout", () => {
     const res = await request(app).post("/api/auth/logout");
     expect(res.status).toBe(204);
     expect(String(res.headers["set-cookie"])).toMatch(new RegExp(`${AUTH_COOKIE_NAME}=;`));
+  });
+});
+
+describe("POST /api/auth/reset-password", () => {
+  it("saves a hash of the new password and signs the user in", async () => {
+    vi.mocked(resetPasswordWithToken).mockResolvedValue(makeUserRow());
+    const res = await request(app).post("/api/auth/reset-password").send({ token: "tok-123", password: "newpass1" });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ email: "ana@example.com" });
+    const [token, hash] = vi.mocked(resetPasswordWithToken).mock.calls[0];
+    expect(token).toBe("tok-123");
+    expect(hash).not.toBe("newpass1");
+    expect(verifyAuthToken(authTokenFrom(res)!).userId).toBe(BUYER_ID);
+  });
+
+  it("rejects an invalid, used or expired link", async () => {
+    vi.mocked(resetPasswordWithToken).mockResolvedValue(null);
+    const res = await request(app).post("/api/auth/reset-password").send({ token: "stale", password: "newpass1" });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("reset_link_invalid");
+    expect(authTokenFrom(res)).toBeUndefined();
+  });
+
+  it("requires a password of at least 6 characters", async () => {
+    const res = await request(app).post("/api/auth/reset-password").send({ token: "tok-123", password: "123" });
+    expect(res.status).toBe(400);
+    expect(resetPasswordWithToken).not.toHaveBeenCalled();
   });
 });

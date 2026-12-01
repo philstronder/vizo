@@ -22,4 +22,9 @@ export const env = {
   cookieSecure: process.env.COOKIE_SECURE
     ? process.env.COOKIE_SECURE === "true"
     : (process.env.NODE_ENV ?? "development") === "production",
+  // Where the frontend is served, for password reset links. Defaults to the
+  // first CORS origin.
+  appUrl: (process.env.APP_URL ?? process.env.CORS_ORIGIN?.split(",")[0] ?? "http://localhost:3000")
+    .trim()
+    .replace(/\/+$/, ""),
 };

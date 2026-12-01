@@ -10,6 +10,7 @@ import { badRequest, conflict, notFound, unauthorized } from "../lib/http-error"
 import { notifyResidencySubmitted, toSessionUser } from "../lib/residency";
 import { requireAuth } from "../middleware/auth";
 import { env } from "../lib/env";
+import { resetPasswordWithToken } from "../db/password-resets";
 
 export const authRouter = Router();
 
@@ -115,6 +116,25 @@ authRouter.post("/login", async (req, res, next) => {
     const valid = await verifyPassword(input.password, user.password_hash);
     if (!valid) throw unauthorized("invalid_credentials");
 
+    setAuthCookie(res, user.id);
+    res.json(await toSessionUser(user));
+  } catch (err) {
+    next(err);
+  }
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+// Sets the new password from a reset link (see `npm run user:reset-link`), and
+// signs the user in.
+authRouter.post("/reset-password", async (req, res, next) => {
+  try {
+    const input = resetPasswordSchema.parse(req.body);
+    const user = await resetPasswordWithToken(input.token, await hashPassword(input.password));
+    if (!user) throw badRequest("reset_link_invalid");
     setAuthCookie(res, user.id);
     res.json(await toSessionUser(user));
   } catch (err) {
