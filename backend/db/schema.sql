@@ -373,3 +373,15 @@ CREATE INDEX IF NOT EXISTS idx_building_admins_condominium ON building_admins(co
 ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'residency_submitted';
 ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'residency_approved';
 ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'residency_rejected';
+
+-- Forgot password. The emailed link carries a random token; only its SHA-256
+-- is stored, so a leaked table can't be used to reset anyone's password. A
+-- token works once and for an hour, and asking for a new link voids the old ones.
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_hash        TEXT PRIMARY KEY,
+  user_id           UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at        TIMESTAMPTZ NOT NULL,
+  used_at           TIMESTAMPTZ,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user ON password_reset_tokens(user_id);
