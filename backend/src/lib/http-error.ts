@@ -14,6 +14,7 @@ export const errorMessages = {
   // accounts and admins
   email_taken: "An account with this email already exists",
   invalid_credentials: "Invalid email or password",
+  reset_link_invalid: "This password reset link is invalid or has expired",
   user_not_found: "User not found",
   choose_condominium: "Choose a condominium from the list",
   condominium_exists_choose: "This condominium is already on the list; choose it there",

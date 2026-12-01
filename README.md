@@ -36,6 +36,10 @@ residency. New residents wait for review before they can use their community
 (see [Building admins](#building-admins)). Locally, make yourself an admin
 (below) and approve your own test accounts at `/verifications`.
 
+**Forgot password** (`/forgot-password`, linked from the sign-in page) emails a
+reset link that works once, for an hour. Locally there's no mail server, so the
+backend prints the email, link included, to its console.
+
 ## Tests
 
 Every suite runs in CI on each push to `main` and every pull request (see
@@ -156,6 +160,10 @@ codes always point at the public site, even when generated from another host.
 
 See `backend/docs/aws-rds-setup.md` for setting up the Postgres database on
 Amazon RDS, plus notes on hosting the backend and frontend.
+
+Set `SMTP_URL` and `MAIL_FROM` on the backend so password reset emails are
+actually sent (any SMTP provider works, e.g. Amazon SES), and `APP_URL` if the
+frontend isn't served from the first `CORS_ORIGIN`. See `backend/.env.example`.
 
 ## License
 

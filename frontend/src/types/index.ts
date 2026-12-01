@@ -226,6 +226,7 @@ export type ApiErrorCode =
   | "admin_only"
   | "email_taken"
   | "invalid_credentials"
+  | "reset_link_invalid"
   | "user_not_found"
   | "choose_condominium"
   | "condominium_exists_choose"

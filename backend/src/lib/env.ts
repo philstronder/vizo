@@ -22,4 +22,13 @@ export const env = {
   cookieSecure: process.env.COOKIE_SECURE
     ? process.env.COOKIE_SECURE === "true"
     : (process.env.NODE_ENV ?? "development") === "production",
+  // Outgoing email, e.g. smtps://user:pass@smtp.example.com:465. Unset, emails
+  // are printed to the console instead (see lib/mailer.ts).
+  smtpUrl: process.env.SMTP_URL || undefined,
+  mailFrom: process.env.MAIL_FROM ?? "VIZO <no-reply@localhost>",
+  // Where the frontend is served, for links in emails. Defaults to the first
+  // CORS origin.
+  appUrl: (process.env.APP_URL ?? process.env.CORS_ORIGIN?.split(",")[0] ?? "http://localhost:3000")
+    .trim()
+    .replace(/\/+$/, ""),
 };
