@@ -104,23 +104,6 @@ export async function login(
   });
 }
 
-// Emails a link to choose a new password, in the given language. Succeeds
-// whether or not the email has an account.
-export async function forgotPassword(email: string, locale: string): Promise<void> {
-  return request("/api/auth/forgot-password", {
-    method: "POST",
-    body: JSON.stringify({ email, locale }),
-  });
-}
-
-// Sets a new password from the emailed link's token, and signs the user in.
-export async function resetPassword(token: string, password: string): Promise<AuthUser> {
-  return request("/api/auth/reset-password", {
-    method: "POST",
-    body: JSON.stringify({ token, password }),
-  });
-}
-
 // Building residents join their building's community; TV store viewers
 // only shop in stores and give a phone and delivery address instead.
 export type RegisterPayload = {

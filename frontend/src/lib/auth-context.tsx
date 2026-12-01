@@ -6,7 +6,6 @@ import {
   login as apiLogin,
   logout as apiLogout,
   register as apiRegister,
-  resetPassword as apiResetPassword,
   resubmitResidencyProof as apiResubmitResidencyProof,
   updateProfile as apiUpdateProfile,
   type AuthUser,
@@ -19,7 +18,6 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
-  resetPassword: (token: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (payload: UpdateProfilePayload) => Promise<void>;
   resubmitResidencyProof: (proofPhoto: string) => Promise<void>;
@@ -53,10 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await apiRegister(payload));
   }, []);
 
-  const resetPassword = useCallback(async (token: string, password: string) => {
-    setUser(await apiResetPassword(token, password));
-  }, []);
-
   const logout = useCallback(async () => {
     await apiLogout();
     setUser(null);
@@ -71,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, resetPassword, logout, updateProfile, resubmitResidencyProof }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, resubmitResidencyProof }}>
       {children}
     </AuthContext.Provider>
   );
