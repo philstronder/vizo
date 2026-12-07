@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -7,6 +7,7 @@ import { StoreModeGuard } from "@/lib/store-mode";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getLocale } from "@/i18n/server";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,8 +21,17 @@ const geistMono = Geist_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = getDictionary(await getLocale());
-  return { title: meta.title, description: meta.description };
+  return {
+    title: meta.title,
+    description: meta.description,
+    applicationName: "MyVizo",
+    appleWebApp: { capable: true, title: "MyVizo", statusBarStyle: "default" },
+  };
 }
+
+export const viewport: Viewport = {
+  themeColor: "#f6f5ee",
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
@@ -39,6 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </main>
           </AuthProvider>
         </I18nProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
