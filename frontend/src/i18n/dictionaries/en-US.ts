@@ -86,6 +86,8 @@ export const enUS = {
     toggleMenu: "Toggle menu",
     buildingMarketplace: (building: string) => `${building} Marketplace`,
     searchPlaceholder: "Search listings...",
+    openSearch: "Search",
+    closeSearch: "Close search",
     newListing: "New listing",
     notifications: "Notifications",
     orders: "Orders",

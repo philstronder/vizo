@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
+  ArrowLeft,
   BadgeCheck,
   ChevronDown,
   Bell,
@@ -29,6 +31,10 @@ import { cn } from "@/lib/cn";
 export function Header() {
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  // On small screens the search collapses to an icon; once opened, the field
+  // takes the whole header row until it loses focus or is closed.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [notificationCount, setNotificationCount] = useState(0);
   const router = useRouter();
   const pathname = usePathname();
@@ -61,6 +67,20 @@ export function Header() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     router.push(query ? `/?q=${encodeURIComponent(query)}` : "/");
+    closeSearch();
+  }
+
+  function openSearch() {
+    setMobileOpen(false);
+    // Render the field visible synchronously so focusing it still counts as
+    // part of the tap; mobile browsers only raise the keyboard then.
+    flushSync(() => setSearchOpen(true));
+    searchInputRef.current?.focus();
+  }
+
+  function closeSearch() {
+    setSearchOpen(false);
+    searchInputRef.current?.blur();
   }
 
   async function handleLogout() {
@@ -78,14 +98,23 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
         <button
-          className="rounded-md p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
+          className={cn(
+            "rounded-md p-2 text-ink-600 hover:bg-cream-100 sm:hidden",
+            searchOpen && "hidden",
+          )}
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={t.header.toggleMenu}
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        <Link href="/" className="flex items-center gap-2 shrink-0">
+        <Link
+          href="/"
+          className={cn(
+            "flex items-center gap-2 shrink-0",
+            searchOpen && "max-sm:hidden",
+          )}
+        >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
             M
           </span>
@@ -105,14 +134,38 @@ export function Header() {
         {canSearch && (
           <form
             onSubmit={handleSearch}
-            className="ml-auto min-w-0 flex-1 max-w-md"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                setSearchOpen(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") closeSearch();
+            }}
+            className={cn(
+              "ml-auto min-w-0 flex-1 items-center gap-2 sm:flex sm:max-w-md",
+              searchOpen ? "flex" : "hidden",
+            )}
           >
-            <div className="relative">
+            <button
+              type="button"
+              className="shrink-0 rounded-full p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
+              // Keep the field focused so its blur doesn't close the search
+              // (and shift the layout) before this click lands.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={closeSearch}
+              aria-label={t.header.closeSearch}
+            >
+              <ArrowLeft size={20} />
+            </button>
+            <div className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
                 size={16}
               />
               <input
+                ref={searchInputRef}
+                type="search"
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.header.searchPlaceholder}
@@ -125,11 +178,22 @@ export function Header() {
         <div
           className={cn(
             "ml-auto flex shrink-0 items-center gap-1 sm:gap-2",
-            canSearch && "ml-0",
+            canSearch && "max-sm:ml-auto sm:ml-0",
+            searchOpen && "max-sm:hidden",
           )}
         >
           {user ? (
             <>
+              {canSearch && (
+                <button
+                  type="button"
+                  className="rounded-full p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
+                  onClick={openSearch}
+                  aria-label={t.header.openSearch}
+                >
+                  <Search size={20} />
+                </button>
+              )}
               {user.isAdmin ? (
                 <AdminMenu />
               ) : (
