@@ -76,6 +76,8 @@ export const ptBR: Dictionary = {
     toggleMenu: "Abrir menu",
     buildingMarketplace: (building) => `Marketplace ${building}`,
     searchPlaceholder: "Buscar anúncios...",
+    openSearch: "Buscar",
+    closeSearch: "Fechar busca",
     newListing: "Novo anúncio",
     notifications: "Notificações",
     orders: "Pedidos",

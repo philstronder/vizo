@@ -199,3 +199,60 @@ test.describe("marketplace", () => {
     await expectShown(all);
   });
 });
+
+test.describe("mobile header search", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("collapses to an icon and expands to the full header width", async ({
+    page,
+    request,
+  }) => {
+    const user = await registerResident(request);
+    const desk = await createListing(request, { title: unique("Oak Desk") });
+    await signIn(page, user);
+    await page.goto("/");
+
+    const header = page.locator("header");
+    const input = header.getByPlaceholder("Search listings...");
+    const openButton = header.getByRole("button", { name: "Search", exact: true });
+    const menuButton = header.getByRole("button", { name: "Toggle menu" });
+    const orders = header.getByRole("link", { name: "Orders" });
+
+    // Collapsed: only the icon shows, next to the other header controls.
+    await expect(input).toBeHidden();
+    await expect(openButton).toBeVisible();
+    await expect(menuButton).toBeVisible();
+
+    // Expanded: the field takes over the header row and is focused.
+    await openButton.click();
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+    await expect(menuButton).toBeHidden();
+    await expect(orders).toBeHidden();
+    const headerBox = (await header.boundingBox())!;
+    const inputBox = (await input.boundingBox())!;
+    expect(inputBox.width).toBeGreaterThan(headerBox.width * 0.7);
+
+    // Closing with the back button restores the header.
+    await header.getByRole("button", { name: "Close search" }).click();
+    await expect(input).toBeHidden();
+    await expect(menuButton).toBeVisible();
+    await expect(orders).toBeVisible();
+
+    // Losing focus closes it too.
+    await openButton.click();
+    await expect(input).toBeFocused();
+    await page.locator("main").click({ position: { x: 5, y: 5 } });
+    await expect(input).toBeHidden();
+    await expect(menuButton).toBeVisible();
+
+    // Searching runs the query and collapses the field again.
+    await openButton.click();
+    await input.fill("oak");
+    await input.press("Enter");
+    await expect(page).toHaveURL("/?q=oak");
+    await expect(page.getByText(desk.title)).toBeVisible();
+    await expect(input).toBeHidden();
+    await expect(openButton).toBeVisible();
+  });
+});
