@@ -39,6 +39,8 @@ export const errorMessages = {
   // listings, bids and stores
   listing_not_found: "Listing not found",
   listing_not_found_or_not_owner: "Listing not found, or you don't own it",
+  listing_not_editable: "Sold or ended listings can't be edited",
+  auction_has_bids: "The starting price can't change once someone has bid",
   sign_in_to_see_listings: "Sign in to see your community's listings",
   tv_account_no_community: "TV store accounts don't have a building community",
   building_required_to_list: "Add a building to your profile to list items in a community",

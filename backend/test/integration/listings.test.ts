@@ -194,6 +194,96 @@ describe("GET /api/listings/:id", () => {
   });
 });
 
+describe("PATCH /api/listings/:id", () => {
+  const edit = (userId: string, id: string, body: object) =>
+    request(app).patch(`/api/listings/${id}`).set("Cookie", as(userId)).send(body);
+
+  it("lets the seller change the details and price of a published listing", async () => {
+    const id = await insertListing(seller);
+    const res = await edit(seller, id, {
+      title: " Red bike ",
+      description: "Barely used",
+      category: "vehicles",
+      condition: "used-excellent",
+      images: ["a.jpg", "b.jpg"],
+      price: 80,
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      id,
+      title: "Red bike",
+      description: "Barely used",
+      category: "vehicles",
+      condition: "used-excellent",
+      images: ["a.jpg", "b.jpg"],
+      price: 80,
+      status: "active",
+    });
+  });
+
+  it("only changes the fields that are sent", async () => {
+    const id = await insertListing(seller, { price: 100 });
+    expect((await edit(seller, id, { title: "Bicycle" })).body).toMatchObject({ title: "Bicycle", price: 100 });
+  });
+
+  it("is only for the seller", async () => {
+    const id = await insertListing(seller);
+    expect((await request(app).patch(`/api/listings/${id}`).send({ title: "x" })).status).toBe(401);
+    expect((await edit(neighbor, id, { title: "x" })).status).toBe(404);
+    const admin = await insertUser({ isAdmin: true });
+    expect((await edit(admin, id, { title: "x" })).status).toBe(404);
+  });
+
+  it("refuses sold and ended listings", async () => {
+    for (const status of ["sold", "ended"]) {
+      const res = await edit(seller, await insertListing(seller, { status }), { title: "x" });
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("listing_not_editable");
+    }
+  });
+
+  it.each([
+    ["a blank title", { title: " " }],
+    ["a zero price", { price: 0 }],
+    ["more than five photos", { images: ["a", "b", "c", "d", "e", "f"] }],
+    ["a change of type", { type: "auction" }],
+    ["a starting price on a direct sale", { startingPrice: 20 }],
+  ])("rejects %s", async (_label, body) => {
+    expect((await edit(seller, await insertListing(seller), body)).status).toBe(400);
+  });
+
+  it("changes an auction's starting price until someone bids", async () => {
+    const id = await insertListing(seller, { type: "auction" });
+    expect((await edit(seller, id, { price: 50 })).status).toBe(400);
+    expect((await edit(seller, id, { startingPrice: 25 })).body).toMatchObject({ startingPrice: 25, currentBid: 25 });
+
+    await request(app).post(`/api/listings/${id}/bids`).set("Cookie", as(neighbor)).send({ amount: 30 });
+    const res = await edit(seller, id, { startingPrice: 5 });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("auction_has_bids");
+    expect((await edit(seller, id, { description: "Still a bike" })).body).toMatchObject({
+      description: "Still a bike",
+      startingPrice: 25,
+      currentBid: 30,
+    });
+  });
+
+  it("lets any admin edit a store product, even sold out, but keeps it new", async () => {
+    const admin = await insertUser({ isAdmin: true });
+    const otherAdmin = await insertUser({ isAdmin: true });
+    const store = await insertStore(admin);
+    const id = await insertListing(admin, { storeId: store, quantity: 0, status: "sold" });
+    await pool.query("UPDATE listings SET condition = 'new' WHERE id = $1", [id]);
+
+    expect((await edit(otherAdmin, id, { price: 59 })).body).toMatchObject({ price: 59, status: "sold", quantity: 0 });
+    expect((await edit(admin, id, { condition: "used-good" })).status).toBe(400);
+    expect((await edit(seller, id, { price: 1 })).status).toBe(404);
+
+    await pool.query("UPDATE stores SET deleted_at = now() WHERE id = $1", [store]);
+    expect((await edit(admin, id, { price: 60 })).status).toBe(400);
+  });
+});
+
 describe("DELETE /api/listings/:id", () => {
   it("lets only the seller delete their listing", async () => {
     const id = await insertListing(seller);
