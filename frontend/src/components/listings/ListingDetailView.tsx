@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Bid, Listing, Message } from "@/types";
-import { PlaceholderImage } from "./PlaceholderImage";
+import { ListingGallery } from "./ListingGallery";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -119,11 +119,7 @@ export function ListingDetailView({ listingId }: { listingId: string }) {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <PlaceholderImage
-            seed={listing.images[0] ?? listing.id}
-            category={listing.category}
-            className="aspect-[4/3] w-full rounded-2xl"
-          />
+          <ListingGallery images={listing.images} fallbackSeed={listing.id} category={listing.category} />
           <div className="mt-6">
             <h2 className="mb-2 font-bold text-ink">{t.detail.itemDetails}</h2>
             <p className="whitespace-pre-line text-sm leading-relaxed text-ink-600">{listing.description}</p>

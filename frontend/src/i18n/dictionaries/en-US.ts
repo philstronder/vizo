@@ -280,6 +280,12 @@ export const enUS = {
   photos: {
     alt: (n: number) => `Photo ${n}`,
     remove: "Remove photo",
+    moveLeft: "Move photo left",
+    moveRight: "Move photo right",
+    previous: "Previous photo",
+    next: "Next photo",
+    cover: "Cover",
+    reorderHint: "The first photo is the cover. Use the arrows or drag to reorder.",
     adding: "Adding...",
     add: "Add photo",
     count: (n: number, max: number) => `${n}/${max} photos added`,

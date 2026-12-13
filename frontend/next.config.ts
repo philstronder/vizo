@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "ec2-3-129-206-222.us-east-2.compute.amazonaws.com",
     "d381vgrwdqsb3p.cloudfront.net",
+    "192.168.0.7",
   ],
   async headers() {
     return [

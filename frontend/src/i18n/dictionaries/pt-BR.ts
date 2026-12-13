@@ -271,6 +271,12 @@ export const ptBR: Dictionary = {
   photos: {
     alt: (n) => `Foto ${n}`,
     remove: "Remover foto",
+    moveLeft: "Mover foto para a esquerda",
+    moveRight: "Mover foto para a direita",
+    previous: "Foto anterior",
+    next: "Próxima foto",
+    cover: "Capa",
+    reorderHint: "A primeira foto é a capa. Use as setas ou arraste para reordenar.",
     adding: "Adicionando...",
     add: "Adicionar foto",
     count: (n, max) => `${n}/${max} fotos adicionadas`,
