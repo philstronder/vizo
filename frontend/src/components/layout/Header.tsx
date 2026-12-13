@@ -67,6 +67,7 @@ export function Header() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     router.push(query ? `/?q=${encodeURIComponent(query)}` : "/");
+    setQuery("");
     closeSearch();
   }
 
@@ -96,10 +97,10 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/70">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6">
         <button
           className={cn(
-            "rounded-md p-2 text-ink-600 hover:bg-cream-100 sm:hidden",
+            "rounded-md p-1.5 sm:p-2 text-ink-600 hover:bg-cream-100 sm:hidden",
             searchOpen && "hidden",
           )}
           onClick={() => setMobileOpen((v) => !v)}
@@ -118,7 +119,7 @@ export function Header() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
             M
           </span>
-          <span className="font-black text-lg tracking-tight text-ink hidden sm:inline">
+          <span className="font-black text-lg tracking-tight text-ink">
             MyVizo
           </span>
         </Link>
@@ -177,7 +178,7 @@ export function Header() {
 
         <div
           className={cn(
-            "ml-auto flex shrink-0 items-center gap-1 sm:gap-2",
+            "ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2",
             canSearch && "max-sm:ml-auto sm:ml-0",
             searchOpen && "max-sm:hidden",
           )}
@@ -187,7 +188,7 @@ export function Header() {
               {canSearch && (
                 <button
                   type="button"
-                  className="rounded-full p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
+                  className="rounded-full p-1.5 sm:p-2 text-ink-600 hover:bg-cream-100 sm:hidden"
                   onClick={openSearch}
                   aria-label={t.header.openSearch}
                 >
@@ -216,7 +217,7 @@ export function Header() {
               )}
               <Link
                 href="/orders"
-                className="relative rounded-full p-2 text-ink-600 hover:bg-cream-100"
+                className="relative rounded-full p-1.5 sm:p-2 text-ink-600 hover:bg-cream-100"
                 aria-label={t.header.notifications}
               >
                 <Bell size={20} />
@@ -228,14 +229,14 @@ export function Header() {
               </Link>
               <Link
                 href="/orders"
-                className="rounded-full p-2 text-ink-600 hover:bg-cream-100"
+                className="rounded-full p-1.5 sm:p-2 text-ink-600 hover:bg-cream-100"
                 aria-label={t.header.orders}
               >
                 <ShoppingCart size={20} />
               </Link>
               <Link
                 href="/wallet"
-                className="rounded-full p-2 text-ink-600 hover:bg-cream-100"
+                className="rounded-full p-1.5 sm:p-2 text-ink-600 hover:bg-cream-100"
                 aria-label={t.header.wallet}
               >
                 <Wallet size={20} />
@@ -435,7 +436,7 @@ function StoreModeHeader({ storeId }: { storeId: string }) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
             M
           </span>
-          <span className="font-black text-lg tracking-tight text-ink hidden sm:inline">
+          <span className="font-black text-lg tracking-tight text-ink">
             MyVizo
           </span>
         </Link>
@@ -474,7 +475,7 @@ function BareHeader() {
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-lg">
           M
         </span>
-        <span className="font-black text-lg tracking-tight text-ink hidden sm:inline">
+        <span className="font-black text-lg tracking-tight text-ink">
           MyVizo
         </span>
       </div>
