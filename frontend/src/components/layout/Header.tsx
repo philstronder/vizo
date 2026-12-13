@@ -67,6 +67,7 @@ export function Header() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     router.push(query ? `/?q=${encodeURIComponent(query)}` : "/");
+    setQuery("");
     closeSearch();
   }
 
