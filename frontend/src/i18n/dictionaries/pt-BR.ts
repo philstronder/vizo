@@ -193,6 +193,7 @@ export const ptBR: Dictionary = {
     timeLeft: "Tempo Restante",
     auctionEnded: "Lances Encerrados",
     yourListing: "Este é o seu anúncio",
+    editListing: "Editar Anúncio",
     placeBid: "Dar Lance",
     youStatus: (status) => `Você: ${status}`,
     highestBidder: "Maior lance",
@@ -266,6 +267,15 @@ export const ptBR: Dictionary = {
     quantity: "Unidades em estoque",
     quantityHint:
       "Quantas unidades deste produto estão disponíveis para venda.",
+    editTitle: "Editar Anúncio",
+    editSubtitle: "As alterações aparecem para os compradores na hora.",
+    editStoreTitle: "Editar Produto da Loja",
+    saving: "Salvando...",
+    saveChanges: "Salvar Alterações",
+    saveError: "Não foi possível salvar as alterações",
+    startingPriceLocked: "Alguém já deu um lance, então o preço inicial não pode mudar.",
+    notEditableTitle: "Este anúncio não pode ser editado",
+    notEditableHint: "Anúncios vendidos ou encerrados ficam como estavam ao fechar.",
   },
 
   photos: {
@@ -424,6 +434,7 @@ export const ptBR: Dictionary = {
     empty: "Nenhum produto nesta loja ainda.",
     addProduct: "Adicionar produto",
     edit: "Editar loja",
+    editProduct: "Editar produto",
     delete: "Excluir loja",
     confirmDelete: (name) =>
       `Excluir a loja "${name}"? O QR code deixará de funcionar e os produtos sairão de venda.`,
@@ -681,6 +692,8 @@ export const ptBR: Dictionary = {
     building_admin_not_found: "Esta pessoa não é administradora deste condomínio.",
     listing_not_found: "Anúncio não encontrado.",
     listing_not_found_or_not_owner: "Anúncio não encontrado, ou ele não é seu.",
+    listing_not_editable: "Anúncios vendidos ou encerrados não podem ser editados.",
+    auction_has_bids: "O preço inicial não pode mudar depois que alguém deu um lance.",
     sign_in_to_see_listings: "Entre na sua conta para ver os anúncios do seu condomínio.",
     tv_account_no_community: "Contas de loja de TV não têm um condomínio.",
     building_required_to_list: "Adicione um condomínio ao seu perfil para anunciar itens.",

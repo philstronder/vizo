@@ -7,8 +7,8 @@ import { FieldGroup, Input, Textarea, Select, Radio } from "@/components/ui/Fiel
 import { Button } from "@/components/ui/Button";
 import { PhotoUploader } from "./PhotoUploader";
 import { useAuth } from "@/lib/auth-context";
-import { createListing } from "@/lib/api";
-import type { ListingCategory, ListingCondition, ListingType } from "@/types";
+import { createListing, updateListing } from "@/lib/api";
+import type { Listing, ListingCategory, ListingCondition, ListingType } from "@/types";
 import { Check, Gavel, Tag } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { currencySymbol } from "@/lib/format";
@@ -16,7 +16,12 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage } from "@/lib/error-message";
 import { storeHref } from "@/lib/store-mode";
 
-export function CreateListingFlow({ storeId }: { storeId?: string }) {
+// With `listing`, edits that published listing instead of creating one. Its
+// type, auction duration and stock stay as they are, and an auction's starting
+// price is locked once someone has bid.
+export function CreateListingFlow({ storeId: newStoreId, listing }: { storeId?: string; listing?: Listing }) {
+  const editing = !!listing;
+  const storeId = listing ? listing.storeId : newStoreId;
   const router = useRouter();
   const { user } = useAuth();
   const { locale, t } = useI18n();
@@ -25,31 +30,52 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<ListingCategory>("furniture");
+  const [title, setTitle] = useState(listing?.title ?? "");
+  const [description, setDescription] = useState(listing?.description ?? "");
+  const [category, setCategory] = useState<ListingCategory>(listing?.category ?? "furniture");
   // TV show store products are always new, so their condition isn't asked for.
-  const [condition, setCondition] = useState<ListingCondition>(storeId ? "new" : "used-good");
-  const [type, setType] = useState<ListingType>("direct");
+  const [condition, setCondition] = useState<ListingCondition>(
+    listing?.condition ?? (storeId ? "new" : "used-good"),
+  );
+  const [type, setType] = useState<ListingType>(listing?.type ?? "direct");
 
-  const [price, setPrice] = useState<number | "">("");
+  const [price, setPrice] = useState<number | "">(listing?.price ?? "");
   const [contactInfo, setContactInfo] = useState("");
-  const [startingPrice, setStartingPrice] = useState<number | "">("");
+  const [startingPrice, setStartingPrice] = useState<number | "">(listing?.startingPrice ?? "");
+  const startingPriceLocked = editing && (listing.bidCount ?? 0) > 0;
   const [duration, setDuration] = useState<"1" | "3" | "7">("3");
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>(listing?.images ?? []);
   // Store products can stock several units; community listings are single items.
   const [quantity, setQuantity] = useState<number | "">(1);
 
   const step1Valid = title.trim().length > 0 && description.trim().length > 0;
   const step2Valid =
     (type === "direct" ? price !== "" && Number(price) > 0 : startingPrice !== "" && Number(startingPrice) > 0) &&
-    (!storeId || (Number.isInteger(quantity) && Number(quantity) >= 1));
+    (editing || !storeId || (Number.isInteger(quantity) && Number(quantity) >= 1));
 
   async function handlePublish() {
     setPublishing(true);
     setError(null);
+    if (listing) {
+      try {
+        await updateListing(listing.id, {
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          condition,
+          images: photos,
+          price: type === "direct" ? Number(price) : undefined,
+          startingPrice: type === "auction" && !startingPriceLocked ? Number(startingPrice) : undefined,
+        });
+        router.push(storeId ? storeHref(storeId) : `/listing/${listing.id}`);
+      } catch (err) {
+        setError(errorMessage(err, t, locale, t.sell.saveError));
+        setPublishing(false);
+      }
+      return;
+    }
     try {
-      const listing = await createListing({
+      const created = await createListing({
         title: title.trim(),
         description: description.trim(),
         category,
@@ -62,7 +88,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
         storeId,
         quantity: storeId ? Number(quantity) : undefined,
       });
-      router.push(storeId ? storeHref(storeId) : `/listing/${listing.id}`);
+      router.push(storeId ? storeHref(storeId) : `/listing/${created.id}`);
     } catch (err) {
       setError(errorMessage(err, t, locale, t.sell.error));
       setPublishing(false);
@@ -71,9 +97,17 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      <h1 className="mb-1 text-2xl font-black text-ink">{storeId ? t.sell.storeTitle : t.sell.title}</h1>
+      <h1 className="mb-1 text-2xl font-black text-ink">
+        {editing
+          ? storeId
+            ? t.sell.editStoreTitle
+            : t.sell.editTitle
+          : storeId
+            ? t.sell.storeTitle
+            : t.sell.title}
+      </h1>
       <p className="mb-6 text-sm text-ink-400">
-        {storeId ? t.sell.storeSubtitle : t.sell.subtitle(user?.buildingName)}
+        {editing ? t.sell.editSubtitle : storeId ? t.sell.storeSubtitle : t.sell.subtitle(user?.buildingName)}
       </p>
 
       <div className="mb-6 flex items-center gap-2">
@@ -136,8 +170,9 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                 )}
               </div>
 
-              {/* TV show store products are always direct sales, so there's no type to pick. */}
-              {!storeId && (
+              {/* TV show store products are always direct sales, so there's no type to pick,
+                  and a published listing keeps its type. */}
+              {!storeId && !editing && (
                 <FieldGroup label={t.sell.selectType}>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <label
@@ -190,7 +225,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                   placeholder="75"
                 />
               </FieldGroup>
-              {storeId && (
+              {storeId && !editing && (
                 <FieldGroup label={t.sell.quantity} hint={t.sell.quantityHint}>
                   <Input
                     type="number"
@@ -205,7 +240,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                 <PhotoUploader photos={photos} onChange={setPhotos} />
               </FieldGroup>
               {/* TV show store products don't need pickup coordination with a seller. */}
-              {!storeId && (
+              {!storeId && !editing && (
                 <FieldGroup label={t.sell.contactInfo} hint={t.sell.contactHint}>
                   <Input
                     value={contactInfo}
@@ -220,7 +255,13 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                   {t.common.back}
                 </Button>
                 <Button fullWidth disabled={!step2Valid || publishing} onClick={handlePublish}>
-                  {publishing ? t.sell.publishing : t.sell.publishListing}
+                  {editing
+                    ? publishing
+                      ? t.sell.saving
+                      : t.sell.saveChanges
+                    : publishing
+                      ? t.sell.publishing
+                      : t.sell.publishListing}
                 </Button>
               </div>
             </div>
@@ -229,15 +270,21 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
           {step === 1 && type === "auction" && (
             <div>
               <h2 className="mb-4 font-bold text-ink">{t.sell.auctionDetails}</h2>
-              <FieldGroup label={t.sell.startingPrice(currencySymbol(locale))}>
+              <FieldGroup
+                label={t.sell.startingPrice(currencySymbol(locale))}
+                hint={startingPriceLocked ? t.sell.startingPriceLocked : undefined}
+              >
                 <Input
                   type="number"
                   min={1}
+                  disabled={startingPriceLocked}
                   value={startingPrice}
                   onChange={(e) => setStartingPrice(e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="10"
                 />
               </FieldGroup>
+              {/* The auction's end was set when it was published. */}
+              {!editing && (
               <FieldGroup label={t.sell.duration}>
                 <div className="flex gap-2">
                   {(["1", "3", "7"] as const).map((d) => (
@@ -257,6 +304,7 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                   ))}
                 </div>
               </FieldGroup>
+              )}
               <FieldGroup label={t.sell.photos}>
                 <PhotoUploader photos={photos} onChange={setPhotos} />
               </FieldGroup>
@@ -266,7 +314,13 @@ export function CreateListingFlow({ storeId }: { storeId?: string }) {
                   {t.common.back}
                 </Button>
                 <Button fullWidth disabled={!step2Valid || publishing} onClick={handlePublish}>
-                  {publishing ? t.sell.publishing : t.sell.publishAuction}
+                  {editing
+                    ? publishing
+                      ? t.sell.saving
+                      : t.sell.saveChanges
+                    : publishing
+                      ? t.sell.publishing
+                      : t.sell.publishAuction}
                 </Button>
               </div>
             </div>

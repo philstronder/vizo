@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CreateListingFlow } from "@/components/sell/CreateListingFlow";
-import { ApiError, createListing } from "@/lib/api";
+import { ApiError, createListing, updateListing } from "@/lib/api";
 import type { Listing } from "@/types";
 import { renderWithProviders } from "../render";
 
@@ -18,6 +18,7 @@ vi.mock("@/lib/auth-context", () => ({
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
   createListing: vi.fn(),
+  updateListing: vi.fn(),
 }));
 
 const control = (label: string) =>
@@ -134,5 +135,86 @@ describe("CreateListingFlow", () => {
     expect(push).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Publish Listing" }));
     expect(push).toHaveBeenCalledWith("/listing/new-listing");
+  });
+});
+
+describe("CreateListingFlow editing a published listing", () => {
+  const published = {
+    id: "l1",
+    title: "Oak desk",
+    description: "Solid oak",
+    category: "furniture",
+    condition: "used-good",
+    type: "direct",
+    status: "active",
+    images: ["desk.jpg"],
+    price: 120,
+    sellerId: "u1",
+  } as Listing;
+
+  beforeEach(() => {
+    vi.mocked(updateListing).mockResolvedValue(published);
+  });
+
+  it("starts from the listing, keeps its type and saves only editable fields", async () => {
+    renderWithProviders(<CreateListingFlow listing={published} />);
+    expect(screen.getByRole("heading", { name: "Edit Listing" })).toBeInTheDocument();
+    expect(screen.queryByText("Select Listing Type")).not.toBeInTheDocument();
+    const name = screen.getByPlaceholderText("e.g. Vintage Oak Desk");
+    expect(name).toHaveValue("Oak desk");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Walnut desk");
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    const price = screen.getByPlaceholderText("75");
+    expect(price).toHaveValue(120);
+    await userEvent.clear(price);
+    await userEvent.type(price, "95");
+    expect(screen.queryByText("Contact Info")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(createListing).not.toHaveBeenCalled();
+    expect(updateListing).toHaveBeenCalledWith("l1", {
+      title: "Walnut desk",
+      description: "Solid oak",
+      category: "furniture",
+      condition: "used-good",
+      images: ["desk.jpg"],
+      price: 95,
+      startingPrice: undefined,
+    });
+    expect(push).toHaveBeenCalledWith("/listing/l1");
+  });
+
+  it("locks an auction's starting price once someone has bid, and hides its duration", async () => {
+    const auction = { ...published, type: "auction", price: undefined, startingPrice: 40, bidCount: 2 } as Listing;
+    renderWithProviders(<CreateListingFlow listing={auction} />);
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(screen.getByPlaceholderText("10")).toBeDisabled();
+    expect(screen.getByText("Someone already bid, so the starting price can't change.")).toBeInTheDocument();
+    expect(screen.queryByText("Auction Duration")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(updateListing).toHaveBeenCalledWith("l1", expect.objectContaining({ startingPrice: undefined, price: undefined }));
+  });
+
+  it("edits a store product without asking for stock and returns to the store", async () => {
+    const product = { ...published, condition: "new", storeId: "store-1", quantity: 4 } as Listing;
+    renderWithProviders(<CreateListingFlow listing={product} />);
+    expect(screen.getByRole("heading", { name: "Edit Store Product" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.queryByText("Units in stock")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(updateListing).toHaveBeenCalledWith("l1", expect.objectContaining({ condition: "new" }));
+    expect(push).toHaveBeenCalledWith("/stores/store-1");
+  });
+
+  it("shows why a save failed", async () => {
+    vi.mocked(updateListing).mockRejectedValueOnce(new ApiError("x", 400, "listing_not_editable"));
+    renderWithProviders(<CreateListingFlow listing={published} />);
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(await screen.findByText("Sold or ended listings can't be edited.")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
   });
 });

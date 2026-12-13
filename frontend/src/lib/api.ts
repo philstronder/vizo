@@ -233,6 +233,21 @@ export async function createListing(
   });
 }
 
+// Only the fields sent change. Type, auction duration and stock stay as published.
+export type UpdateListingPayload = Partial<
+  Pick<CreateListingPayload, "title" | "description" | "category" | "condition" | "images" | "price" | "startingPrice">
+>;
+
+export async function updateListing(
+  id: string,
+  payload: UpdateListingPayload,
+): Promise<Listing> {
+  return request(`/api/listings/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
 // Adds units to a store product (admins only), re-publishing it if it was sold out.
 export async function restockListing(
   id: string,

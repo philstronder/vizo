@@ -174,9 +174,16 @@ export function ProfileView() {
                         {t.listing.status[listing.status]}
                       </Badge>
                       <div className="flex items-center gap-3 text-xs font-medium">
-                        <Link href={`/listing/${listing.id}`} className="text-ink-600 hover:text-ink">
-                          {listing.type === "auction" ? t.profile.viewBids : t.profile.edit}
-                        </Link>
+                        {listing.status === "active" && (
+                          <Link href={`/listing/${listing.id}/edit`} className="flex items-center gap-1 text-ink-600 hover:text-ink">
+                            <Pencil size={12} /> {t.profile.edit}
+                          </Link>
+                        )}
+                        {listing.type === "auction" && (
+                          <Link href={`/listing/${listing.id}`} className="text-ink-600 hover:text-ink">
+                            {t.profile.viewBids}
+                          </Link>
+                        )}
                         <button
                           onClick={() => handleDelete(listing)}
                           className="ml-auto flex items-center gap-1 text-danger hover:opacity-80"

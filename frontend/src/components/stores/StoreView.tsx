@@ -124,12 +124,17 @@ export function StoreView({ storeId, purchased }: { storeId: string; purchased: 
                 <ListingCard listing={listing} />
                 {/* Products of a deleted store are "ended" and can't be restocked. */}
                 {showAdminTools && listing.status !== "ended" && (
-                  <StoreProductStock
-                    listing={listing}
-                    onRestocked={(updated) =>
-                      setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
-                    }
-                  />
+                  <>
+                    <StoreProductStock
+                      listing={listing}
+                      onRestocked={(updated) =>
+                        setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+                      }
+                    />
+                    <Button size="sm" variant="secondary" href={`/listing/${listing.id}/edit`}>
+                      <Pencil size={14} /> {t.store.editProduct}
+                    </Button>
+                  </>
                 )}
               </div>
             ))}

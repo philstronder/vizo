@@ -173,6 +173,94 @@ export async function deleteListing(id: string, sellerId: string): Promise<boole
   return (rowCount ?? 0) > 0;
 }
 
+export interface UpdateListingInput {
+  title?: string;
+  description?: string;
+  category?: string;
+  condition?: string;
+  images?: string[];
+  price?: number;
+  startingPrice?: number;
+}
+
+// Edits a listing after it was published. Locks the row so a bid or purchase
+// can't slip in between the checks and the update. The seller edits their own
+// listing; any admin can edit a store product, like restocking it. Community
+// listings are editable while on sale; store products also while sold out, as
+// long as their store wasn't deleted. Type, auction end and stock stay as they
+// are, and an auction's starting price is fixed once someone bids.
+export async function updateListingTx(
+  id: string,
+  editor: { id: string; isAdmin: boolean },
+  input: UpdateListingInput
+): Promise<{ ok: true } | { ok: false; status: 400 | 404; reason: ErrorCode }> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query<{
+      seller_id: string;
+      store_id: string | null;
+      store_deleted: boolean | null;
+      type: "direct" | "auction";
+      status: string;
+      has_bids: boolean;
+    }>(
+      `SELECT l.seller_id, l.store_id, l.type, l.status,
+              s.deleted_at IS NOT NULL AS store_deleted,
+              EXISTS (SELECT 1 FROM bids b WHERE b.listing_id = l.id) AS has_bids
+       FROM listings l LEFT JOIN stores s ON s.id = l.store_id
+       WHERE l.id = $1
+       FOR UPDATE OF l`,
+      [id]
+    );
+    const listing = rows[0];
+    const fail = async (status: 400 | 404, reason: ErrorCode) => {
+      await client.query("ROLLBACK");
+      return { ok: false as const, status, reason };
+    };
+
+    const mayEdit =
+      listing && (listing.store_id ? editor.isAdmin : listing.seller_id === editor.id);
+    if (!listing || !mayEdit) return fail(404, "listing_not_found_or_not_owner");
+    const editable = listing.store_id
+      ? !listing.store_deleted && (listing.status === "active" || listing.status === "sold")
+      : listing.status === "active";
+    if (!editable) return fail(400, "listing_not_editable");
+    if (input.price !== undefined && listing.type !== "direct") return fail(400, "invalid_request");
+    if (input.startingPrice !== undefined && listing.type !== "auction") return fail(400, "invalid_request");
+    if (input.condition !== undefined && listing.store_id && input.condition !== "new") {
+      return fail(400, "invalid_request");
+    }
+    if (input.startingPrice !== undefined && listing.has_bids) return fail(400, "auction_has_bids");
+
+    const sets: string[] = [];
+    const params: unknown[] = [id];
+    const set = (column: string, value: unknown) => {
+      params.push(value);
+      sets.push(`${column} = $${params.length}`);
+    };
+    if (input.title !== undefined) set("title", input.title);
+    if (input.description !== undefined) set("description", input.description);
+    if (input.category !== undefined) set("category", input.category);
+    if (input.condition !== undefined) set("condition", input.condition);
+    if (input.images !== undefined) set("images", input.images);
+    if (input.price !== undefined) set("price", input.price);
+    if (input.startingPrice !== undefined) {
+      // With no bids yet, the current bid is still the starting price.
+      set("starting_price", input.startingPrice);
+      set("current_bid", input.startingPrice);
+    }
+    if (sets.length) await client.query(`UPDATE listings SET ${sets.join(", ")} WHERE id = $1`, params);
+    await client.query("COMMIT");
+    return { ok: true };
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 export async function markListingSold(id: string): Promise<void> {
   await pool.query("UPDATE listings SET status = 'sold' WHERE id = $1", [id]);
 }

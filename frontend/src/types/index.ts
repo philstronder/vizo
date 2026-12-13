@@ -247,6 +247,8 @@ export type ApiErrorCode =
   | "building_admin_not_found"
   | "listing_not_found"
   | "listing_not_found_or_not_owner"
+  | "listing_not_editable"
+  | "auction_has_bids"
   | "sign_in_to_see_listings"
   | "tv_account_no_community"
   | "building_required_to_list"

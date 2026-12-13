@@ -37,14 +37,27 @@ test.describe("marketplace", () => {
     await expect(page).toHaveURL(/\/listing\/[\w-]+$/);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByText("$120").first()).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "This is your listing" }),
-    ).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Buy Now" })).toHaveCount(0);
+
+    // The seller edits it after publishing.
+    const listingUrl = page.url();
+    await page.getByRole("link", { name: "Edit Listing" }).click();
+    await expect(page).toHaveURL(`${listingUrl}/edit`);
+    const editedTitle = `${title} (walnut)`;
+    await expect(field(page, "Item Name")).toHaveValue(title);
+    await field(page, "Item Name").fill(editedTitle);
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByPlaceholder("75").fill("95");
+    await page.getByRole("button", { name: "Save Changes" }).click();
+
+    await expect(page).toHaveURL(listingUrl);
+    await expect(page.getByRole("heading", { name: editedTitle })).toBeVisible();
+    await expect(page.getByText("$95").first()).toBeVisible();
 
     // A neighbor finds it in their feed.
     await signIn(page, neighbor);
     await page.goto("/");
-    await expect(page.getByText(title)).toBeVisible();
+    await expect(page.getByText(editedTitle)).toBeVisible();
 
     // Someone from another condominium doesn't.
     await signIn(page, outsider);

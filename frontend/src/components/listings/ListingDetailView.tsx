@@ -13,7 +13,7 @@ import { BidHistory } from "./BidHistory";
 import { PlaceBidModal } from "./PlaceBidModal";
 import { MessageThread } from "./MessageThread";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { BadgeCheck, Gavel, MapPin, Tag, Tv } from "lucide-react";
+import { BadgeCheck, Gavel, MapPin, Pencil, Tag, Tv } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import {
   ApiError,
@@ -198,8 +198,8 @@ export function ListingDetailView({ listingId }: { listingId: string }) {
                       {t.detail.auctionEnded}
                     </Button>
                   ) : isOwner ? (
-                    <Button fullWidth disabled>
-                      {t.detail.yourListing}
+                    <Button fullWidth variant="secondary" href={`/listing/${listing.id}/edit`}>
+                      <Pencil size={14} /> {t.detail.editListing}
                     </Button>
                   ) : (
                     <Button fullWidth onClick={handleBuyOrBid}>
@@ -224,8 +224,8 @@ export function ListingDetailView({ listingId }: { listingId: string }) {
                       {listing.status === "sold" ? t.listing.status.sold : t.detail.noLongerAvailable}
                     </Button>
                   ) : isOwner ? (
-                    <Button fullWidth disabled>
-                      {t.detail.yourListing}
+                    <Button fullWidth variant="secondary" href={`/listing/${listing.id}/edit`}>
+                      <Pencil size={14} /> {t.detail.editListing}
                     </Button>
                   ) : (
                     <Button fullWidth onClick={handleBuyOrBid}>

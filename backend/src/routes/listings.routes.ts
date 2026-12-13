@@ -11,6 +11,7 @@ import {
   restockListing,
   toApiBid,
   toApiListing,
+  updateListingTx,
 } from "../db/listings";
 import { createMessage, listMessagesForListing, toApiMessage } from "../db/messages";
 import { createNotification } from "../db/notifications";
@@ -146,6 +147,36 @@ listingsRouter.get("/:id", async (req, res, next) => {
   try {
     const listing = await findViewableListing(req.params.id as string, req.userId);
     res.json(toApiListing(listing));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Every field is optional: only the ones sent change. Type, auction duration
+// and stock can't be edited (stock has its own restock endpoint).
+const updateListingSchema = z
+  .object({
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+    category: categoryEnum,
+    condition: conditionEnum,
+    images: z.array(z.string()).max(5),
+    price: z.number().positive(),
+    startingPrice: z.number().positive(),
+  })
+  .partial()
+  .strict();
+
+listingsRouter.patch("/:id", requireAuth, async (req, res, next) => {
+  try {
+    const listingId = req.params.id as string;
+    const input = updateListingSchema.parse(req.body);
+    const editor = await findUserById(req.userId!);
+    if (!editor) throw unauthorized();
+    const result = await updateListingTx(listingId, { id: editor.id, isAdmin: editor.is_admin }, input);
+    if (!result.ok) throw result.status === 404 ? notFound(result.reason) : badRequest(result.reason);
+    const listing = await findListingById(listingId);
+    res.json(toApiListing(listing!));
   } catch (err) {
     next(err);
   }
