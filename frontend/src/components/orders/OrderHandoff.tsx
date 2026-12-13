@@ -105,7 +105,7 @@ export function OrderHandoff({
             <p className="mb-1.5 font-semibold text-ink">{t.orders.confirmMeetupPrompt(otherName)}</p>
           )}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <p className="flex min-w-0 flex-1 items-start gap-1.5">
+            <p className="flex min-w-0 flex-[1_1_14rem] items-start gap-1.5">
               <CalendarClock size={13} className="mt-px shrink-0" />
               <span>
                 <span className="font-semibold">{t.orders.meetup}:</span>{" "}
@@ -121,7 +121,7 @@ export function OrderHandoff({
               </span>
             </p>
             {!anyConfirmed && !proposing && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {!order.meetupConfirmed && !proposedByMe && (
                   <Button size="sm" onClick={() => run(() => acceptMeetup(order.id))} disabled={busy}>
                     {t.orders.acceptMeetup}
